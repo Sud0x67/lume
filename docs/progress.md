@@ -1,6 +1,15 @@
 # Lume 实现进度与本地验收
 
-更新于 2026 年 11 月 1 日。总体目标仍为按设计实现并完成本地验收。单机 SQL 与本地单任务恢复已形成可运行闭环；P0 至 P7 的完整目标仍未完成。
+更新于 2026 年 11 月 5 日。总体目标仍为按设计实现并完成本地验收。单机 SQL 与本地单任务恢复已形成可运行闭环；P0 至 P7 的完整目标仍未完成。
+
+## 2026-11-05 本地完整验证交接
+
+本轮在交接工作区上按 [本地完整验证](verification.md) 的分层矩阵重跑并修复了可复现验证链路：
+`scripts/verify_all.py` 用一次运行覆盖静态检查（`fmt`、`clippy -D warnings`、448 个 `#[test]` 中 447 项通过/1 项显式忽略、架构断言、Console 构建）、72 个标准本地验收套件、26 组真实隔离 Docker Kafka 矩阵、18 个固定 Flink 2.0.0 差分套件和默认 Playwright 套件；逐套件结果与失败清单写入 `test-results/verify-all.jsonl` / `test-results/verify-all-summary.json`。
+
+同时修复了两处由 keyed 保留清理引入的真实缺陷：一是恢复流程提前请求 Stop/Savepoint 时，保留清理会把尚未被决定引用的新 epoch 状态产物当成孤儿删除；二是清理删除合法的空输出根与私有 staging 目录，使零输入作业的 Stop 在校验时找不到输出根。两处均补了回归测试，并分别用 `durable_keyed_acceptance.py`（4/4）与 `keyed_kafka_acceptance.py`（5/5）复现、验证。此外修正了一批与当前规划器不一致的历史验收脚本（见验证文档）。
+
+本节不改变既有结论：SQL 仍是唯一的 Flink 兼容面，完整 P0–P7 仍未完成，下列逐轮记录保持原证据与边界。
 
 最新 [分区决定维护](keyed-disposal.md) 已为 keyed 布局补齐周期保留与手动释放：周期决定按保留窗口退役并先写严格墓碑，非最新 Savepoint/Stop 决定经维护锁下的意图/回执协议幂等释放，`Lineage::acquire` 以墓碑区分维护间隙与损坏，离线路径要求上一个 keyed writer 已退出。Rust 专项与真实四 Worker/持久 Coordinator 进程验收通过（周期退役、存活 writer 手动释放/重放/冲突/拒绝、Coordinator 强杀后同 Job 跨间隙恢复、停止后离线 CLI 释放与终态物理输出核对），证据见 `test-results/keyed-disposal-summary.json`。整链退役、无归属 pending 清理与维护日志长期归档继续推进；完整 P0–P7 仍未完成。
 
