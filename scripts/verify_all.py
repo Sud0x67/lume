@@ -176,14 +176,35 @@ def tier_flink(rows):
 
 
 def tier_browser(rows):
-    rows.append(
-        run_suite(
-            "browser",
-            "default",
-            ["npx", "playwright", "test"],
-            cwd=ROOT / "web" / "lume-console",
-        )
+    """Start a throwaway local console server and run the default specs."""
+    binary = ROOT / "target" / "debug" / "lume"
+    server = subprocess.Popen(
+        [str(binary), "start", "--local", "--web-address", "127.0.0.1:0"],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
     )
+    try:
+        ready = server.stdout.readline().strip()
+        if not ready.startswith("Lume Console "):
+            raise RuntimeError(f"local console did not start: {ready}")
+        url = ready.removeprefix("Lume Console ")
+        rows.append(
+            run_suite(
+                "browser",
+                "default",
+                ["npx", "playwright", "test"],
+                env={"LUME_TEST_URL": url},
+                cwd=ROOT / "web" / "lume-console",
+            )
+        )
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            server.kill()
 
 
 def main() -> int:

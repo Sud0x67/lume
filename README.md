@@ -110,6 +110,19 @@ Savepoint/Stop/Cancel 与远程 Restore 返回独立 Operation；使用 --wait �
 
 ## 验证
 
+交付前的完整本地验证由 `scripts/verify_all.py` 分层驱动（static / standard / kafka / flink /
+browser），逐套件记录到 `test-results/verify-all.jsonl`，并汇总为
+`test-results/verify-all-summary.json`；矩阵、依赖与验收脚本修复记录见
+[本地完整验证](docs/verification.md)。
+
+```bash
+python3 scripts/verify_all.py --list   # 查看矩阵
+python3 scripts/verify_all.py          # 全部层（需要 Docker、Java 21/Maven、Playwright）
+python3 scripts/verify_all.py --tier static --tier standard
+```
+
+下面保留各专项脚本的直接运行方式：
+
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
