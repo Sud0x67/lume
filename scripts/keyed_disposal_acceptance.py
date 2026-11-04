@@ -28,7 +28,9 @@ def lineage_dir(data, job):
 def decisions(directory):
     found = []
     for path in sorted(directory.glob('keyed-sql-*.json')):
-        if path.name in ('keyed-sql-identity.json',):
+        # Release receipts share the keyed-sql- prefix but are not decisions;
+        # identity is a pointer file as well.
+        if path.name.startswith(('keyed-sql-release-', 'keyed-sql-identity')):
             continue
         d = decision(str(path))
         found.append((d['round']['epoch'], d['round']['kind'], path))
@@ -46,6 +48,12 @@ def tombstones(directory):
         assert r['epoch'] == int(path.stem.split('-')[-1])
         found[r['epoch']] = r
     return found
+
+
+def snapshot_location(operation):
+    """Control receipts carry the completed snapshot in a nested object."""
+    assert operation.get('snapshot'), operation
+    return operation['snapshot']['location']
 
 
 def state_files(directory):
@@ -84,9 +92,23 @@ def main():
         for epoch in tombstones(directory):
             assert not (directory / f'keyed-sql-{epoch:020}.json').exists()
             assert not (directory / f'keyed-sql-release-{epoch:020}.json').exists()
-        view = api.job(job)
+        # The tombstone is written just before the runtime reports the cleanup
+        # to the view, so the view converges a moment later; wait for it instead
+        # of sampling once. Periodic checkpoints every 300 ms also keep adding
+        # new live decisions, so both sets are read in the same predicate.
+        def view_after_retention():
+            current = api.job(job)
+            listed = {p['location'] for p in current['checkpoints']}
+            live = {str(p) for _, _, p in decisions(directory)}
+            return current if listed <= live else None
+        view = wait(view_after_retention, 30)
         listed = {p['location'] for p in view['checkpoints']}
-        assert listed <= {str(p) for _, _, p in live}
+        live_locations = {str(p) for _, _, p in decisions(directory)}
+        assert listed <= live_locations, {
+            'extra': sorted(listed - live_locations),
+            'live': sorted(live_locations),
+            'view': [(p['id'], p['kind'], p['location']) for p in view['checkpoints']],
+        }
         checkpoint_cleanup = view['checkpoint_cleanup']
         assert checkpoint_cleanup and int(checkpoint_cleanup['unlinked_files']) > 0, checkpoint_cleanup
         wait(lambda: api.job(job) if int(api.job(job)['metrics']['input_rows']) > 20 else None)
@@ -102,26 +124,29 @@ def main():
         assert first['snapshot_id'] < second['snapshot_id'] <= latest_before
         # Live manual disposal of a non-latest savepoint under the lineage
         # maintenance lock while the keyed writer keeps running.
-        receipt = request(api.url + '/api/v1/checkpoints/dispose', {'location': first['location']}, 200, 'release-first')
+        receipt = request(api.url + '/api/v1/checkpoints/dispose', {'location': snapshot_location(first)}, 200, 'release-first')
         assert receipt['checkpoint_id'] == str(first['snapshot_id'])
         assert int(receipt['reclaimed_files']) >= 1
-        first_dir = Path(first['location']).parent
+        first_dir = Path(snapshot_location(first)).parent
         assert first_dir == directory
-        assert not Path(first['location']).exists()
+        assert not Path(snapshot_location(first)).exists()
         assert tombstones(directory)[first['snapshot_id']]['kind'] == 'savepoint'
-        replay = request(api.url + '/api/v1/checkpoints/dispose', {'location': first['location']}, 200, 'release-first')
+        replay = request(api.url + '/api/v1/checkpoints/dispose', {'location': snapshot_location(first)}, 200, 'release-first')
         assert replay['completed_at'] == receipt['completed_at']
-        request(api.url + '/api/v1/checkpoints/dispose', {'location': second['location']}, 200, 'release-second')
+        # Only the latest decision is protected; wait for the next periodic
+        # checkpoint so the second savepoint is no longer the newest decision.
+        wait(lambda: max(decisions(directory))[0] > second['snapshot_id'], 30)
+        request(api.url + '/api/v1/checkpoints/dispose', {'location': snapshot_location(second)}, 200, 'release-second')
         # A key is bound to one decision; the latest decision and periodic
         # kinds are never disposable.
-        request(api.url + '/api/v1/checkpoints/dispose', {'location': second['location']}, 409, 'release-first')
+        request(api.url + '/api/v1/checkpoints/dispose', {'location': snapshot_location(second)}, 409, 'release-first')
         latest_location = str((directory / f'keyed-sql-{max(decisions(directory))[0]:020}.json'))
         request(api.url + '/api/v1/checkpoints/dispose', {'location': latest_location}, 409, 'deny-latest')
         periodic_location = str(directory / f'keyed-sql-{sorted(e for e, k, _ in decisions(directory) if k == "checkpoint")[0]:020}.json')
         request(api.url + '/api/v1/checkpoints/dispose', {'location': periodic_location}, 400, 'deny-periodic')
         view = api.job(job)
-        assert first['location'] not in {p['location'] for p in view['checkpoints']}
-        assert second['location'] not in {p['location'] for p in view['checkpoints']}
+        assert snapshot_location(first) not in {p['location'] for p in view['checkpoints']}
+        assert snapshot_location(second) not in {p['location'] for p in view['checkpoints']}
         wait(lambda: api.job(job) if int(api.job(job)['metrics']['input_rows']) > 30 else None)
         checks.append({'case': 'live-manual-disposal-receipts-and-refusals',
                        'first': first, 'second': second, 'receipt': receipt,
@@ -151,16 +176,16 @@ def main():
         stopped = wait(lambda: api.job(job, 'stopped'), 90)
         verify(stopped, True)
         import subprocess
-        result = subprocess.run([str(f.binary), 'checkpoint', 'dispose', '--from', third['location'],
+        result = subprocess.run([str(f.binary), 'checkpoint', 'dispose', '--from', snapshot_location(third),
                                  '--request-key', 'offline-third'], cwd=ROOT, capture_output=True, text=True, timeout=120)
         assert result.returncode == 0, (result.stdout, result.stderr)
         payload = json.loads(result.stdout)
         assert payload['state'] == 'disposed' and payload['checkpoint_id'] == str(third['snapshot_id'])
-        assert not Path(third['location']).exists()
+        assert not Path(snapshot_location(third)).exists()
         assert tombstones(directory)[third['snapshot_id']]['kind'] == 'savepoint'
         # The terminal job view keeps its history minus the disposed point.
         history = api.job(job)
-        assert third['location'] not in {p['location'] for p in history['checkpoints']}
+        assert snapshot_location(third) not in {p['location'] for p in history['checkpoints']}
         verify(history, True)
         checks.append({'case': 'offline-cli-disposal-after-stop', 'decision': third,
                        'receipt': payload, 'job': history,

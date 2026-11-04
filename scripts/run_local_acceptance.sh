@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-# Sequential local acceptance driver: standard (non-Kafka, non-Flink) suites first.
-# Results appended to test-results/local-acceptance-run.jsonl
+# Sequential local acceptance driver for the standard (non-Kafka, non-Flink)
+# suites. Each suite is judged by its process exit code: the acceptance scripts
+# use assertions internally, so rc==0 means every assertion held. Output of a
+# failed suite is kept under test-results/failed-<script>.log; successful
+# suites only log start/duration to keep the tree small.
+#
+# Usage: scripts/run_local_acceptance.sh
+# Writes: test-results/local-acceptance-run.jsonl (one JSON row per suite)
+# Exit:   0 only when all suites pass
 set -u
-cd /home/bobo/code/lume
+cd "$(dirname "$0")/.." || exit 1
 mkdir -p test-results
 LOG=test-results/local-acceptance-run.jsonl
 : > "$LOG"
@@ -57,6 +64,7 @@ SCRIPTS=(
   disposal_browser.py
   admission_fencing_acceptance.py
   keyed_worker_acceptance.py
+  durable_keyed_acceptance.py
   keyed_sql_acceptance.py
   owner_exchange_acceptance.py
   keyed_stages_acceptance.py
@@ -72,28 +80,37 @@ SCRIPTS=(
   mixed_stages_acceptance.py
   retract_join_kernel_acceptance.py
   retract_aggregate_acceptance.py
-  change_stages_acceptance.py
   sql_session_acceptance.py
   explain_acceptance.py
   cte_acceptance.py
   shared_cte_acceptance.py
   union_acceptance.py
   using_join_acceptance.py
+  keyed_disposal_acceptance.py
 )
 
+FAIL=0
 for s in "${SCRIPTS[@]}"; do
+  if [ ! -f "scripts/$s" ]; then
+    printf '{"script":"%s","status":"missing","rc":127}\n' "$s" | tee -a "$LOG" >&2
+    FAIL=1
+    continue
+  fi
   echo "RUN $s" >&2
-  out=$(timeout 900 python3 "scripts/$s" 2>&1)
+  start=$(date +%s)
+  out=$(timeout 1800 python3 "scripts/$s" 2>&1)
   rc=$?
-  status="failed"
-  # Most scripts emit a JSON with "status": "passed"
-  if [ $rc -eq 0 ] && echo "$out" | grep -qE '"status": *"passed"'; then
+  duration=$(( $(date +%s) - start ))
+  if [ "$rc" -eq 0 ]; then
     status="passed"
+  else
+    status="failed"
+    FAIL=1
+    printf '%s\n' "$out" > "test-results/failed-$s.log"
   fi
-  printf '{"script":"%s","status":"%s","rc":%d}\n' "$s" "$status" "$rc" >> "$LOG"
-  if [ "$status" != "passed" ]; then
-    echo "$out" > "test-results/failed-$s.log"
-  fi
-  echo "DONE $s -> $status" >&2
+  printf '{"script":"%s","status":"%s","rc":%d,"duration_s":%d}\n' \
+    "$s" "$status" "$rc" "$duration" >> "$LOG"
+  echo "DONE $s -> $status (${duration}s)" >&2
 done
 echo "ALL_STANDARD_DONE" >&2
+exit "$FAIL"

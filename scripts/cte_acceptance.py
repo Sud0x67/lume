@@ -68,7 +68,7 @@ def main():
                     for side,rows in [('left',[1,1,2]),('right',[2,3])]:
                         directory=f.root/side;directory.mkdir();p=directory/'input.jsonl'
                         p.write_text(''.join(json.dumps({'k':k})+'\n' for k in rows));sources.append(p)
-                    text=f"SET 'execution.runtime-mode'='batch';SET 'parallelism.default'='4';CREATE TABLE l(k INT) WITH ('connector'='filesystem','path'='{sources[0].parent}','format'='json');CREATE TABLE r(k INT) WITH ('connector'='filesystem','path'='{sources[1].parent}','format'='json');CREATE TABLE o(k INT,d DECIMAL(38,2)) WITH ('connector'='filesystem','path'='{f.root/'out'}','format'='json');INSERT INTO o WITH lq AS (SELECT k,CAST('12345678901234567890.12' AS DECIMAL(38,2)) AS d FROM l),rq AS (SELECT k,CAST('12345678901234567890.12' AS DECIMAL(38,2)) AS d FROM r) SELECT k,d FROM lq UNION SELECT k,d FROM rq ORDER BY 1"
+                    text=f"SET 'execution.runtime-mode'='batch';CREATE TABLE l(k INT) WITH ('connector'='filesystem','path'='{sources[0].parent}','format'='json');CREATE TABLE r(k INT) WITH ('connector'='filesystem','path'='{sources[1].parent}','format'='json');CREATE TABLE o(k INT,d DECIMAL(38,2)) WITH ('connector'='filesystem','path'='{f.root/'out'}','format'='json');INSERT INTO o WITH lq AS (SELECT k,CAST('12345678901234567890.12' AS DECIMAL(38,2)) AS d FROM l),rq AS (SELECT k,CAST('12345678901234567890.12' AS DECIMAL(38,2)) AS d FROM r) SELECT k,d FROM lq UNION SELECT k,d FROM rq ORDER BY 1"
                     job=f.submit(text)
                     if mode=='restart':
                         assert held.wait(20);f.coordinator.kill();f.coordinator.wait(timeout=10)
@@ -78,12 +78,16 @@ def main():
                     assert done['rows']==[[str(k),'12345678901234567890.12'] for k in [1,2,3]],done
                     assert done['metrics']['input_rows']=='5' and done['metrics']['output_rows']=='3',done
                     stages=done['relational_stages']
-                    assert [s['label'] for s in stages]==['Input','Kernel','Kernel','Kernel','Input','Kernel','Kernel','Kernel','Union All','Finalize'],stages
+                    # This suite pins the v15 serial relational contract: the
+                    # partition-parallel DISTINCT rewrite is planner behaviour
+                    # for parallelism > 1 and is covered by its own v17 suite.
+                    labels=[s['label'] for s in stages]
+                    assert labels==['Input','Kernel','Kernel','Kernel','Input','Kernel','Kernel','Kernel','Union All','Finalize'],stages
                     assert all(s['phase']=='completed' for s in stages),stages
                     assert len(done['output_files'])==1
                     lines=[json.loads(line,parse_float=decimal.Decimal) for line in pathlib.Path(done['output_files'][0]).read_text().splitlines()]
                     assert [(str(r['k']),str(r['d'])) for r in lines]==[(str(k),'12345678901234567890.12') for k in [1,2,3]],lines
-                    counts={i:len({r['deployment']['base']['attempt_id'] for r in f.requests if stage(r['deployment'])==i}) for i in range(10)}
+                    counts={i:len({r['deployment']['base']['attempt_id'] for r in f.requests if stage(r['deployment'])==i}) for i in range(len(stages))}
                     assert counts[4]==1,counts
                     if mode=='corrupt':assert injected.is_set() and counts[0]==counts[3]==2,counts
                     if mode=='adopt':assert counts[8]==1 and done['batch_recovery']['retries']==1,(counts,done['batch_recovery'])
