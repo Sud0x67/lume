@@ -206,6 +206,7 @@ fn sweep(directory: &Path, completed: u64, report: &mut CheckpointCleanup) -> Re
         directory: &Path,
         refs: &BTreeSet<PathBuf>,
         completed: u64,
+        cleanup_tasks: bool,
         report: &mut CheckpointCleanup,
     ) -> Result<bool> {
         let mut empty = true;
@@ -213,9 +214,17 @@ fn sweep(directory: &Path, completed: u64, report: &mut CheckpointCleanup) -> Re
             let entry = entry.map_err(arrow_error)?;
             let path = entry.path();
             if entry.file_type().map_err(arrow_error)?.is_dir() {
-                // Only entries can be removed here; the lineage root itself is
-                // never unlinked, and a sweep that emptied it is harmless.
-                if !path.is_symlink() && walk(&path, refs, completed, report)? {
+                // Empty directories are only removed inside the Worker task
+                // namespace this sweep owns. The lineage also holds the output
+                // root, its private staging directory and lease directories,
+                // which are legitimately empty between rounds and must survive.
+                let tasks =
+                    cleanup_tasks || entry.file_name().to_string_lossy() == "keyed-worker-tasks";
+                if !path.is_symlink() && walk(&path, refs, completed, tasks, report)? {
+                    if !tasks {
+                        empty = false;
+                        continue;
+                    }
                     match fs::remove_dir(&path) {
                         Ok(()) => {}
                         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
@@ -262,7 +271,7 @@ fn sweep(directory: &Path, completed: u64, report: &mut CheckpointCleanup) -> Re
         }
         Ok(empty)
     }
-    walk(directory, &refs, completed, report)?;
+    walk(directory, &refs, completed, false, report)?;
     retention::sync(directory)
 }
 /// Retire periodic decisions beyond the retention window. Manual Savepoint,
@@ -996,6 +1005,31 @@ mod tests {
         assert!(!stale.is_file());
         assert!(inflight.is_file());
         assert!(live.is_dir());
+        assert_eq!(report.unlinked_files, 1);
+        let _ = fs::remove_dir_all(&dir);
+    }
+    #[test]
+    fn sweep_preserves_empty_output_and_staging_directories() {
+        let dir = std::env::temp_dir().join(format!("lume-keyed-output-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let output = dir.join("change-output");
+        let staging = output.join(".lume-staging-0123456789abcdef0123456789abcdef");
+        fs::create_dir_all(&staging).unwrap();
+        let stale = dir.join("keyed-worker-tasks/stage-0/a32-x/cut-2/group-1");
+        fs::create_dir_all(&stale).unwrap();
+        let hash = "c".repeat(64);
+        fs::write(
+            stale.join(format!("state-00000000000000000002-{hash}.jsonl")),
+            b"{}",
+        )
+        .unwrap();
+        let mut report = CheckpointCleanup::default();
+        // The empty output root and its private staging directory are live
+        // Sink state, not maintenance scratch, and must survive the sweep.
+        sweep(&dir, 5, &mut report).unwrap();
+        assert!(output.is_dir());
+        assert!(staging.is_dir());
+        assert!(!stale.parent().unwrap().is_dir());
         assert_eq!(report.unlinked_files, 1);
         let _ = fs::remove_dir_all(&dir);
     }

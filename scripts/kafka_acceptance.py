@@ -455,11 +455,17 @@ def main():
                 report['scope'] += '; plus shared CTE v16 DAG, single physical Kafka cut, duplicate-preserving UNION ALL, CPF8, Worker decision/commit SIGKILL and artifact-free exactly-once publication replay'
             elif CTE:
                 from kafka_cte_cases import run
-                stop();evidence.extend(run(root,brokers,topic,produce,stages=True,parallelism=4))
+                # The CTE case pins the v15 serial UNION contract: the planner
+                # rewrites UNION DISTINCT to the v17 partition-parallel distinct
+                # pipeline only at parallelism > 1, and that pipeline has its own
+                # dedicated case below.
+                stop();evidence.extend(run(root,brokers,topic,produce,stages=True))
                 report['scope'] += '; plus bounded CTE binding into v15 relational UNION, original Kafka stops, CPF7, Worker decision/commit SIGKILL and artifact-free exactly-once replay'
             elif UNION:
                 from kafka_union_cases import run
-                stop();evidence.extend(run(root,brokers,topic,produce,stages=True,parallelism=4))
+                # Like the CTE case this pins the v15 serial UNION contract; the
+                # v17 parallel distinct variant is covered by PARALLEL_DISTINCT.
+                stop();evidence.extend(run(root,brokers,topic,produce,stages=True))
                 report['scope'] += '; plus v15 bounded UNION distinct with original Kafka stops, CPF7, Worker SIGKILL at decision/commit and artifact-free transactional terminal replay; not streaming UNION'
             elif JOIN_STAGES:
                 from kafka_join_cases import run

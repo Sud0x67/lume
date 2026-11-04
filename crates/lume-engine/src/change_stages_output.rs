@@ -124,13 +124,30 @@ impl Output {
         schema: &Schema,
         budget: usize,
     ) -> Result<()> {
-        let root_path = fs::canonicalize(root).map_err(arrow_error)?;
+        let root_path = fs::canonicalize(root).map_err(|e| {
+            let error = arrow_error(e);
+            Error::new(
+                error.code,
+                format!("global output root {root}: {}", error.message),
+            )
+        })?;
         if root_path != Path::new(root) {
             return Err(Error::validation("global output root was redirected"));
         }
-        let owner = Owner::load(directory)?
+        let owner = Owner::load(directory)
+            .map_err(|error| {
+                Error::new(
+                    error.code,
+                    format!("global output staging owner: {}", error.message),
+                )
+            })?
             .ok_or_else(|| Error::validation("global output has no staging owner"))?;
-        owner.existing_stage()?;
+        owner.existing_stage().map_err(|error| {
+            Error::new(
+                error.code,
+                format!("global output staging directory: {}", error.message),
+            )
+        })?;
         if owner.stage().parent() != Some(root_path.as_path()) {
             return Err(Error::validation(
                 "global output staging belongs to another root",
@@ -176,8 +193,21 @@ impl Output {
                         .pending,
                 )
             };
-            if fs::canonicalize(&path).map_err(arrow_error)? != path
-                || storage::hash_file(&path)? != f.sha256
+            let canonical = fs::canonicalize(&path).map_err(|e| {
+                let error = arrow_error(e);
+                Error::new(
+                    error.code,
+                    format!("global output file {}: {}", path.display(), error.message),
+                )
+            })?;
+            if canonical != path
+                || storage::hash_file(&path).map_err(|e| {
+                    let error = arrow_error(e);
+                    Error::new(
+                        error.code,
+                        format!("global output hash {}: {}", path.display(), error.message),
+                    )
+                })? != f.sha256
             {
                 return Err(Error::validation(
                     "global output file path/checksum mismatch",

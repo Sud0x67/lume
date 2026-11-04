@@ -39,6 +39,13 @@
   修复：清理只回收 `epoch <= 已确认切面` 的产物，更新的 epoch 视为在途状态保留；新增
   `sweep_keeps_in_flight_recovery_artifacts_of_newer_epochs` 单测。该缺陷由
   `durable_keyed_acceptance.py` 的“P5 restored job 再 Stop”场景稳定复现，修复后该场景通过。
+- **Keyed 保留清理会删除空输出根与 staging 目录**：同一个 sweep 会删除 lineage 内的空目录，
+  但 keyed 布局的输出根 `change-output` 与私有 staging 目录在零输入 / 两轮之间是合法为空的。
+  零输入 latest-offset 作业在 Stop 校验时因输出根已不存在而失败
+  （`keyed decision output validate: No such file or directory`）。修复：sweep 只在
+  `keyed-worker-tasks` 命名空间内清理空目录；新增
+  `sweep_preserves_empty_output_and_staging_directories` 单测。该缺陷由
+  `keyed_kafka_acceptance.py` 的“latest-start 零输入 Stop/恢复”场景稳定复现，修复后 5/5 场景通过。
 - 作为诊断辅助（非语义修改），keyed 决定校验的状态/运行时/输出错误现在带有具体 artifact 路径，
   便于定位真实缺失文件。
 
@@ -57,5 +64,9 @@
   `parallel_distinct` 专项覆盖。
 - `global_change_stages_acceptance.py` / `mixed_stages_acceptance.py` 的组件用例数断言
   从 9/5 更新为当前 11/8。
+- Kafka 的 CTE / UNION 专项（`kafka_acceptance.py` 的 `LUME_KAFKA_CTE`/`LUME_KAFKA_UNION`）
+  此前以 parallelism 4 运行，但 harness 只记录 v15 部署；当前规划器会把 `UNION DISTINCT`
+  改写成 v17 分区并行 DISTINCT，导致部署记录为空。两个专项改为固定 parallelism 1 的
+  v15 串行契约，v17 路径仍由 `LUME_KAFKA_PARALLEL_DISTINCT` 专项覆盖。
 - `keyed_disposal_acceptance.py` 对应的最新一轮证据（`test-results/keyed-disposal-summary.json`）
   在交接时缺失；本轮重新生成并通过（4 个阶段、6 进程 fleet）。
