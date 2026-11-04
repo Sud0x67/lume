@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-11-05T07:30:58+0800",
+  "tiers": [
+    "static",
+    "standard",
+    "kafka",
+    "flink",
+    "browser"
+  ],
+  "warnings": [],
+  "passed": 51,
+  "failed": 0,
+  "failures": [],
+  "git": "63a3d7e",
+  "binary_sha256": "9796c7e04a3cd3fb395571ba0ac192515d3822652b6d449f3f1ce1c2e56bb1da"
+}
