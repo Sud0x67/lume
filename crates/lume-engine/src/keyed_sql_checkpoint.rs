@@ -634,7 +634,12 @@ impl Decision {
         }
         let directory = fs::canonicalize(directory).map_err(arrow_error)?;
         for s in self.state_refs() {
-            s.verify_file(&directory, c)?;
+            s.verify_file(&directory, c).map_err(|e| {
+                Error::new(
+                    e.code,
+                    format!("keyed state artifact {}: {}", s.path, e.message),
+                )
+            })?;
         }
         let relation = self.relation()?;
         for stage in &layout.stages {
@@ -666,7 +671,13 @@ impl Decision {
             &audit.0,
             Some(&relation),
             c,
-        )?;
+        )
+        .map_err(|e| {
+            Error::new(
+                e.code,
+                format!("keyed decision runtime open: {}", e.message),
+            )
+        })?;
         if self.round.kind == "final" && !runtime.complete() {
             return Err(error("keyed Final has unfinished participants"));
         }
@@ -675,13 +686,20 @@ impl Decision {
         if output.flow != relation.stages[layout.root].output {
             return Err(error("keyed root and Sink histories differ"));
         }
-        output.validate(
-            &directory,
-            &self.spec.sink_root,
-            self.round.epoch,
-            &graph.nodes[graph.root].schema,
-            config.memory_limit_bytes / 8,
-        )?;
+        output
+            .validate(
+                &directory,
+                &self.spec.sink_root,
+                self.round.epoch,
+                &graph.nodes[graph.root].schema,
+                config.memory_limit_bytes / 8,
+            )
+            .map_err(|e| {
+                Error::new(
+                    e.code,
+                    format!("keyed decision output validate: {}", e.message),
+                )
+            })?;
         Ok(())
     }
     pub(crate) fn follows(&self, previous: Option<&Self>, retired: bool) -> Result<()> {

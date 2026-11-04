@@ -30,6 +30,18 @@
 
 （见交付提交中的 `test-results/verify-all-summary.json`；本节在完整运行后由交付提交更新。）
 
+## 本轮验证修复的产品缺陷
+
+- **Keyed 恢复期保留清理会删除在途快照状态**：`keyed_disposal::sweep` 只按已发布决定判断孤儿
+  产物，但恢复流程可能在同一个恢复步骤里先请求 Stop/Savepoint 的第一轮（participant 正在写
+  `cut-<新 epoch>` 状态），随后才执行恢复清理。于是清理把尚未被决定引用的新 epoch 状态文件
+  当成孤儿删除，Stop 在发布前校验时以 `Io: No such file or directory` 失败。
+  修复：清理只回收 `epoch <= 已确认切面` 的产物，更新的 epoch 视为在途状态保留；新增
+  `sweep_keeps_in_flight_recovery_artifacts_of_newer_epochs` 单测。该缺陷由
+  `durable_keyed_acceptance.py` 的“P5 restored job 再 Stop”场景稳定复现，修复后该场景通过。
+- 作为诊断辅助（非语义修改），keyed 决定校验的状态/运行时/输出错误现在带有具体 artifact 路径，
+  便于定位真实缺失文件。
+
 ## 本轮验证修复的验收脚本问题
 
 这些脚本在交接时已经与当前规划器不一致，修复只改验收脚本/驱动，不改生产语义：

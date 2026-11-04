@@ -184,14 +184,28 @@ fn referenced(directory: &Path) -> Result<BTreeSet<PathBuf>> {
     }
     Ok(refs)
 }
+/// Epoch encoded in a recovery artifact name (`state-<epoch>-<hash>.jsonl`).
+fn recovery_epoch(name: &str) -> Option<u64> {
+    let body = ["state-", "kafka-journal-"]
+        .iter()
+        .find_map(|prefix| name.strip_prefix(prefix))?
+        .strip_suffix(".jsonl")?;
+    let (id, _) = body.split_once('-')?;
+    (id.len() == 20).then(|| id.parse().ok()).flatten()
+}
+
 /// Remove `state-*.jsonl` artifacts no retained decision references, then drop
 /// directories the sweep emptied. Only canonical recovery file names inside
-/// this lineage are eligible; links and unknown names are preserved.
-fn sweep(directory: &Path, report: &mut CheckpointCleanup) -> Result<()> {
+/// this lineage are eligible; links and unknown names are preserved. Artifacts
+/// of an epoch newer than the acknowledged cut belong to an in-flight round
+/// (recovery may request the first snapshot before the retention pass) and must
+/// survive even though no decision references them yet.
+fn sweep(directory: &Path, completed: u64, report: &mut CheckpointCleanup) -> Result<()> {
     let refs = referenced(directory)?;
     fn walk(
         directory: &Path,
         refs: &BTreeSet<PathBuf>,
+        completed: u64,
         report: &mut CheckpointCleanup,
     ) -> Result<bool> {
         let mut empty = true;
@@ -201,7 +215,7 @@ fn sweep(directory: &Path, report: &mut CheckpointCleanup) -> Result<()> {
             if entry.file_type().map_err(arrow_error)?.is_dir() {
                 // Only entries can be removed here; the lineage root itself is
                 // never unlinked, and a sweep that emptied it is harmless.
-                if !path.is_symlink() && walk(&path, refs, report)? {
+                if !path.is_symlink() && walk(&path, refs, completed, report)? {
                     match fs::remove_dir(&path) {
                         Ok(()) => {}
                         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
@@ -226,6 +240,12 @@ fn sweep(directory: &Path, report: &mut CheckpointCleanup) -> Result<()> {
                 empty = false;
                 continue;
             }
+            if recovery_epoch(&name).is_some_and(|epoch| epoch > completed) {
+                // Prepared by a round the coordinator has not published yet:
+                // an in-flight artifact, not an orphan.
+                empty = false;
+                continue;
+            }
             match fs::canonicalize(&path) {
                 Ok(canonical) => {
                     if refs.contains(&canonical) {
@@ -242,7 +262,7 @@ fn sweep(directory: &Path, report: &mut CheckpointCleanup) -> Result<()> {
         }
         Ok(empty)
     }
-    walk(directory, &refs, report)?;
+    walk(directory, &refs, completed, report)?;
     retention::sync(directory)
 }
 /// Retire periodic decisions beyond the retention window. Manual Savepoint,
@@ -285,7 +305,7 @@ pub fn collect(directory: &Path, policy: CheckpointRetention, completed: u64) ->
             report.removed_locations.push(location);
         }
         retention::sync(directory)?;
-        sweep(directory, &mut report)
+        sweep(directory, completed, &mut report)
     })();
     if let Err(e) = result {
         report.error = Some(e);
@@ -956,6 +976,30 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
     }
     #[test]
+    fn sweep_keeps_in_flight_recovery_artifacts_of_newer_epochs() {
+        let dir = std::env::temp_dir().join(format!("lume-keyed-inflight-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let hash = "b".repeat(64);
+        let old = dir.join("keyed-worker-tasks/stage-0/a32-x/cut-2/group-1");
+        let live = dir.join("keyed-worker-tasks/stage-0/a32-x/cut-6/group-1");
+        fs::create_dir_all(&old).unwrap();
+        fs::create_dir_all(&live).unwrap();
+        let stale = old.join(format!("state-00000000000000000002-{hash}.jsonl"));
+        let inflight = live.join(format!("state-00000000000000000006-{hash}.jsonl"));
+        fs::write(&stale, b"{}").unwrap();
+        fs::write(&inflight, b"{}").unwrap();
+        let mut report = CheckpointCleanup::default();
+        // The acknowledged cut is epoch 5; cut-6 state was prepared by a round
+        // that recovery requested before this retention pass and is not an
+        // orphan even though no decision references it yet.
+        sweep(&dir, 5, &mut report).unwrap();
+        assert!(!stale.is_file());
+        assert!(inflight.is_file());
+        assert!(live.is_dir());
+        assert_eq!(report.unlinked_files, 1);
+        let _ = fs::remove_dir_all(&dir);
+    }
+    #[test]
     fn sweep_only_removes_unreferenced_recovery_files() {
         let dir = std::env::temp_dir().join(format!("lume-keyed-sweep-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
@@ -969,7 +1013,7 @@ mod tests {
         let mut report = CheckpointCleanup::default();
         // No decisions exist: every recovery file is unreferenced and only
         // canonical recovery names inside the lineage are reclaimed.
-        sweep(&dir, &mut report).unwrap();
+        sweep(&dir, 1, &mut report).unwrap();
         assert!(!gone.is_file());
         assert!(nested.join("log.txt").is_file());
         assert!(dir.join("keyed-sql-identity.json").is_file());
