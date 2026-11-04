@@ -1,0 +1,56 @@
+//! Versioned control transport and independent Worker execution adapters.
+//! SQL semantics and lifecycle use cases remain in the inward crates.
+mod admission;
+pub mod admission_wire;
+mod barrier;
+mod batch;
+mod batch_fanout;
+mod batch_store;
+mod control_wire;
+mod durable;
+mod durable_store;
+mod explain_wire;
+mod parallel_wire;
+mod rel_runtime;
+mod rel_store;
+mod rel_time_wire;
+mod retirement;
+mod sql_wire;
+pub use durable::DurableRuntime;
+mod journal;
+pub use batch::BatchRuntime;
+pub mod change_channel;
+mod change_wire;
+mod channel;
+mod client;
+pub mod hash_channel;
+mod keyed_control;
+mod keyed_host;
+mod keyed_runtime;
+pub use keyed_runtime::KeyedRuntime;
+mod keyed_io;
+mod keyed_owner_task;
+mod keyed_source;
+pub mod keyed_wire;
+mod multi_input;
+mod multi_runtime;
+mod multi_source;
+mod multi_wire;
+mod pipeline;
+mod protocol;
+pub mod stage_compute;
+mod stage_handle;
+mod stage_heartbeat;
+pub mod stage_input;
+mod stage_source;
+mod stage_task;
+pub mod stage_wire;
+pub mod staged_runtime;
+mod worker;
+pub use client::RemoteRuntime;
+pub use pipeline::PipelineRuntime;
+pub use staged_runtime::StagedRuntime;
+pub use worker::{WorkerConfig, serve_worker};
+
+#[cfg(test)]
+mod stage_compute_tests;

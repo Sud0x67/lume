@@ -1,0 +1,234 @@
+[
+  {
+    "id": "decimal",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_decimal(qty BIGINT,price DECIMAL(18,2),amount AS price*qty) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT qty,amount FROM cc_decimal",
+    "accepted": true
+  },
+  {
+    "id": "forward",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_forward(twice AS amount*2,qty BIGINT,amount AS price*qty,price DECIMAL(18,2)) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT twice,amount,qty FROM cc_forward",
+    "accepted": false
+  },
+  {
+    "id": "filter",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_filter(qty BIGINT,price DECIMAL(18,2),amount AS price*qty) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT qty,amount FROM cc_filter WHERE amount>3",
+    "accepted": true
+  },
+  {
+    "id": "conditional",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_conditional(qty BIGINT,price DECIMAL(18,2),amount AS CASE WHEN qty IS NULL THEN CAST(0 AS DECIMAL(18,2)) ELSE price*qty END) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT qty,amount FROM cc_conditional",
+    "accepted": true
+  },
+  {
+    "id": "strings",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_strings(qty BIGINT,name STRING,label AS UPPER(name)||CAST(qty AS STRING)) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT label FROM cc_strings",
+    "accepted": true
+  },
+  {
+    "id": "typed_null",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_typed_null(qty BIGINT,n AS CAST(NULL AS INT),b AS qty IS NULL) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT n,b FROM cc_typed_null",
+    "accepted": true
+  },
+  {
+    "id": "computed_only",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_computed_only(a AS 7,b AS 8) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT * FROM cc_computed_only",
+    "accepted": true
+  },
+  {
+    "id": "watermark",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_watermark(raw_ts STRING,event_time AS CAST(raw_ts AS TIMESTAMP(3)),WATERMARK FOR event_time AS event_time - INTERVAL '0' SECOND) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT window_start,window_end,COUNT(*) FROM TABLE(TUMBLE(TABLE cc_watermark,DESCRIPTOR(event_time),INTERVAL '1' MINUTE)) GROUP BY window_start,window_end",
+    "accepted": true
+  },
+  {
+    "id": "csv_interleaved",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_csv_interleaved(doubled AS a*2,a INT,label AS UPPER(s),s STRING) WITH ('connector'='filesystem','format'='csv','path'='{INPUT_CSV}')"
+    ],
+    "sql": "SELECT * FROM cc_csv_interleaved",
+    "accepted": true
+  },
+  {
+    "id": "unknown",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_unknown(a AS missing+1) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT * FROM cc_unknown",
+    "accepted": false
+  },
+  {
+    "id": "self_cycle",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_self_cycle(a AS a+1) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT * FROM cc_self_cycle",
+    "accepted": false
+  },
+  {
+    "id": "cycle",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_cycle(a AS b+1,b AS a+1) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT * FROM cc_cycle",
+    "accepted": false
+  },
+  {
+    "id": "aggregate",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_aggregate(a AS COUNT(*)) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT * FROM cc_aggregate",
+    "accepted": false
+  },
+  {
+    "id": "watermark_type",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_watermark_type(a INT,c AS a+1,WATERMARK FOR c AS c) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT * FROM cc_watermark_type",
+    "accepted": false
+  },
+  {
+    "id": "computed_key",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_computed_key(a INT,c AS COALESCE(a,1),PRIMARY KEY(c) NOT ENFORCED) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT * FROM cc_computed_key",
+    "accepted": false
+  },
+  {
+    "id": "forward_physical",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_forward_physical(twice AS price*qty*2,qty BIGINT,amount AS price*qty,price DECIMAL(18,2)) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT twice,amount,qty FROM cc_forward_physical",
+    "accepted": true
+  },
+  {
+    "id": "backward_computed",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_backward(qty BIGINT,price DECIMAL(18,2),amount AS price*qty,twice AS amount*2) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT * FROM cc_backward",
+    "accepted": false
+  },
+  {
+    "id": "unused_cast",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_unused(qty BIGINT,name STRING,bad AS CAST(name AS INT)) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT qty FROM cc_unused",
+    "accepted": true
+  },
+  {
+    "id": "unused_window_column",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE cc_unused_wm(raw_ts STRING,name STRING,bad AS CAST(name AS INT),et AS CAST(raw_ts AS TIMESTAMP(3)),WATERMARK FOR et AS et) WITH ('connector'='filesystem','format'='json','path'='{INPUT_JSON}')"
+    ],
+    "sql": "SELECT name FROM cc_unused_wm",
+    "accepted": true,
+    "accepted_modes": {
+      "streaming": false,
+      "batch": true
+    }
+  }
+]

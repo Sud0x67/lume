@@ -1,0 +1,278 @@
+[
+  {
+    "id": "integers",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT v FROM (VALUES (2),(1),(2),(-1),(1)) AS t(v) ORDER BY v"
+  },
+  {
+    "id": "null_tuples",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT a,b FROM (VALUES (1,CAST(NULL AS INT)),(1,CAST(NULL AS INT)),(CAST(NULL AS INT),2),(CAST(NULL AS INT),2),(1,2)) AS t(a,b) ORDER BY a,b"
+  },
+  {
+    "id": "decimal_projection",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT CAST(v AS DECIMAL(38,2)) AS d FROM (VALUES ('1.0'),('1.00'),('-2.50'),('-2.500'),(CAST(NULL AS STRING))) AS t(v) ORDER BY d DESC NULLS FIRST"
+  },
+  {
+    "id": "wide_decimal",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT CAST(v AS DECIMAL(38,2)) AS d FROM (VALUES ('99999999999999999999999999999999999.99'),('99999999999999999999999999999999999.99'),('-99999999999999999999999999999999999.99'),('0.00')) AS t(v) ORDER BY d"
+  },
+  {
+    "id": "unicode",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT v FROM (VALUES ('🦀'),('流'),('a'),('🦀'),('é'),('é'),('é'),('')) AS t(v) ORDER BY v"
+  },
+  {
+    "id": "boolean_null",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT v FROM (VALUES (TRUE),(FALSE),(TRUE),(CAST(NULL AS BOOLEAN)),(CAST(NULL AS BOOLEAN))) AS t(v) ORDER BY v DESC"
+  },
+  {
+    "id": "timestamp",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT CAST(v AS TIMESTAMP(3)) AS ts FROM (VALUES ('1969-12-31 23:59:59.999'),('1970-01-01 00:00:00.000'),('1969-12-31 23:59:59.999'),('2025-01-01 01:02:03.123')) AS t(v) ORDER BY ts"
+  },
+  {
+    "id": "projected_expression",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT ABS(v) AS k FROM (VALUES (-1),(1),(-2),(2),(CAST(NULL AS INT))) AS t(v) ORDER BY k"
+  },
+  {
+    "id": "secondary_order",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT a,b FROM (VALUES (1,2),(1,3),(2,2),(1,2),(2,2),(2,3)) AS t(a,b) ORDER BY 2 DESC,1"
+  },
+  {
+    "id": "limit_after_unique",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT v FROM (VALUES (1),(1),(1),(1),(2),(2),(2),(3),(4)) AS t(v) ORDER BY v LIMIT 3"
+  },
+  {
+    "id": "zero_limit",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT v FROM (VALUES (1),(1),(2)) AS t(v) ORDER BY v LIMIT 0"
+  },
+  {
+    "id": "empty",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT v FROM (VALUES (1),(1),(CAST(NULL AS INT))) AS t(v) WHERE FALSE ORDER BY v"
+  },
+  {
+    "id": "signed_zeros",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT CAST(v AS DOUBLE) AS d FROM (VALUES ('-0.0'),('0.0'),('-0.0'),('0.0')) AS t(v) ORDER BY d"
+  },
+  {
+    "id": "nonfinite",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT CAST(v AS DOUBLE) AS d FROM (VALUES ('NaN'),('NaN'),('Infinity'),('-Infinity'),('1.5'),(CAST(NULL AS STRING))) AS t(v) ORDER BY d NULLS LAST"
+  },
+  {
+    "id": "where_before_distinct",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT v FROM (VALUES (1),(1),(2),(2),(3),(3)) AS t(v) WHERE v>1 ORDER BY v"
+  },
+  {
+    "id": "tuple_boundaries",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT a,b FROM (VALUES ('a','b:c'),('a:b','c'),('a','b:c'),('','a:b:c')) AS t(a,b) ORDER BY a,b"
+  },
+  {
+    "id": "order_expression",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT v FROM (VALUES (-2),(-1),(1),(2),(-2)) AS t(v) ORDER BY ABS(v),v"
+  },
+  {
+    "id": "unordered",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT a,b FROM (VALUES (1,'流'),(2,'🦀'),(1,'流'),(1,'🦀')) AS t(a,b)"
+  },
+  {
+    "id": "aggregate_projection",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT COUNT(*) AS n FROM (VALUES (1),(1),(2),(2),(3),(3)) AS t(v) GROUP BY v ORDER BY n"
+  },
+  {
+    "id": "having_projection",
+    "modes": [
+      "batch"
+    ],
+    "ordered": true,
+    "sql": "SELECT DISTINCT COUNT(*) AS n FROM (VALUES (1),(1),(2),(2),(3),(3),(3),(4)) AS t(v) GROUP BY v HAVING COUNT(*)>1 ORDER BY n"
+  },
+  {
+    "id": "integers_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT v FROM (VALUES (2),(1),(2),(-1),(1)) AS t(v)"
+  },
+  {
+    "id": "null_tuples_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT a,b FROM (VALUES (1,CAST(NULL AS INT)),(1,CAST(NULL AS INT)),(CAST(NULL AS INT),2),(CAST(NULL AS INT),2),(1,2)) AS t(a,b)"
+  },
+  {
+    "id": "decimal_projection_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT CAST(v AS DECIMAL(38,2)) AS d FROM (VALUES ('1.0'),('1.00'),('-2.50'),('-2.500'),(CAST(NULL AS STRING))) AS t(v)"
+  },
+  {
+    "id": "wide_decimal_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT CAST(v AS DECIMAL(38,2)) AS d FROM (VALUES ('99999999999999999999999999999999999.99'),('99999999999999999999999999999999999.99'),('-99999999999999999999999999999999999.99'),('0.00')) AS t(v)"
+  },
+  {
+    "id": "unicode_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT v FROM (VALUES ('🦀'),('流'),('a'),('🦀'),('é'),('é'),('é'),('')) AS t(v)"
+  },
+  {
+    "id": "boolean_null_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT v FROM (VALUES (TRUE),(FALSE),(TRUE),(CAST(NULL AS BOOLEAN)),(CAST(NULL AS BOOLEAN))) AS t(v)"
+  },
+  {
+    "id": "timestamp_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT CAST(v AS TIMESTAMP(3)) AS ts FROM (VALUES ('1969-12-31 23:59:59.999'),('1970-01-01 00:00:00.000'),('1969-12-31 23:59:59.999'),('2025-01-01 01:02:03.123')) AS t(v)"
+  },
+  {
+    "id": "projected_expression_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT ABS(v) AS k FROM (VALUES (-1),(1),(-2),(2),(CAST(NULL AS INT))) AS t(v)"
+  },
+  {
+    "id": "secondary_order_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT a,b FROM (VALUES (1,2),(1,3),(2,2),(1,2),(2,2),(2,3)) AS t(a,b)"
+  },
+  {
+    "id": "signed_zeros_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT CAST(v AS DOUBLE) AS d FROM (VALUES ('-0.0'),('0.0'),('-0.0'),('0.0')) AS t(v)"
+  },
+  {
+    "id": "nonfinite_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT CAST(v AS DOUBLE) AS d FROM (VALUES ('NaN'),('NaN'),('Infinity'),('-Infinity'),('1.5'),(CAST(NULL AS STRING))) AS t(v)"
+  },
+  {
+    "id": "where_before_distinct_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT v FROM (VALUES (1),(1),(2),(2),(3),(3)) AS t(v) WHERE v>1"
+  },
+  {
+    "id": "tuple_boundaries_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT a,b FROM (VALUES ('a','b:c'),('a:b','c'),('a','b:c'),('','a:b:c')) AS t(a,b)"
+  },
+  {
+    "id": "order_expression_stream",
+    "modes": [
+      "streaming"
+    ],
+    "ordered": false,
+    "sql": "SELECT DISTINCT v FROM (VALUES (-2),(-1),(1),(2),(-2)) AS t(v)"
+  }
+]

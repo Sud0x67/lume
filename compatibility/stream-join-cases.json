@@ -1,0 +1,86 @@
+[
+  {
+    "id": "duplicates_null",
+    "sql": "SELECT a.k,b.k FROM (VALUES (1),(1),(2),(CAST(NULL AS INT))) a(k) JOIN (VALUES (1),(1),(3),(CAST(NULL AS INT))) b(k) ON a.k=b.k"
+  },
+  {
+    "id": "non_equi",
+    "sql": "SELECT a.k,b.k FROM (VALUES (1),(2),(3)) a(k) JOIN (VALUES (1),(2),(3)) b(k) ON a.k<b.k"
+  },
+  {
+    "id": "cross",
+    "sql": "SELECT a.k,b.k FROM (VALUES (1),(2)) a(k) CROSS JOIN (VALUES (3),(4)) b(k)"
+  },
+  {
+    "id": "residual",
+    "sql": "SELECT a.k,a.v,b.v FROM (VALUES (1,2),(1,5),(2,3)) a(k,v) JOIN (VALUES (1,4),(1,6),(2,1)) b(k,v) ON a.k=b.k AND a.v<b.v"
+  },
+  {
+    "id": "mixed_types",
+    "sql": "SELECT a.k,b.k FROM (VALUES (1),(2)) a(k) JOIN (VALUES (CAST(1 AS BIGINT)),(CAST(3 AS BIGINT))) b(k) ON a.k=b.k"
+  },
+  {
+    "id": "empty",
+    "sql": "SELECT a.k,b.k FROM (SELECT k FROM (VALUES (1)) t(k) WHERE k<0) a CROSS JOIN (VALUES (1),(2)) b(k)"
+  },
+  {
+    "id": "empty_count",
+    "sql": "SELECT COUNT(*) AS c FROM (SELECT k FROM (VALUES (1)) t(k) WHERE k<0) a JOIN (VALUES (1)) b(k) ON a.k=b.k"
+  },
+  {
+    "id": "branch_union",
+    "sql": "SELECT a.k,b.k FROM (SELECT k FROM (VALUES (1),(2)) t(k) UNION ALL SELECT 2) a JOIN (VALUES (1),(2),(2)) b(k) ON a.k=b.k"
+  },
+  {
+    "id": "outer_union",
+    "sql": "SELECT a.k FROM (VALUES (1),(2)) a(k) JOIN (VALUES (1),(2)) b(k) ON a.k=b.k UNION ALL SELECT 3"
+  },
+  {
+    "id": "nested",
+    "sql": "WITH q AS (SELECT a.k FROM (VALUES (1),(1),(2)) a(k) JOIN (VALUES (1),(2)) b(k) ON a.k=b.k) SELECT q.k,c.k FROM q JOIN (VALUES (1),(2)) c(k) ON q.k=c.k"
+  },
+  {
+    "id": "using",
+    "sql": "SELECT k,a.k,b.k FROM (VALUES (1),(1),(2)) a(k) JOIN (VALUES (1),(2)) b(k) USING(k)"
+  },
+  {
+    "id": "natural",
+    "sql": "SELECT * FROM (VALUES (1,2),(1,3),(2,2)) a(k,v) NATURAL JOIN (VALUES (1,2),(2,3)) b(k,v)"
+  },
+  {
+    "id": "derived",
+    "sql": "SELECT q.k,c.k FROM (SELECT a.k+1 AS k FROM (VALUES (1),(1),(2)) a(k) JOIN (VALUES (1),(2)) b(k) ON a.k=b.k WHERE a.k=1) q JOIN (VALUES (2),(3)) c(k) ON q.k=c.k"
+  },
+  {
+    "id": "signed_zero",
+    "sql": "SELECT COUNT(*) AS c FROM (VALUES (CAST('-0.0' AS DOUBLE))) a(k) JOIN (VALUES (CAST('0.0' AS DOUBLE))) b(k) ON a.k=b.k"
+  },
+  {
+    "id": "decimal",
+    "sql": "SELECT a.d,b.k FROM (VALUES (1,CAST('12345678901234567890.12' AS DECIMAL(38,2))),(2,CAST('2.34' AS DECIMAL(38,2)))) a(k,d) JOIN (VALUES (1),(2)) b(k) ON a.k=b.k"
+  },
+  {
+    "id": "timestamp",
+    "sql": "SELECT a.ts,b.ts FROM (VALUES (TIMESTAMP '2025-01-01 00:00:01.125'),(TIMESTAMP '2025-01-01 00:00:02.125')) a(ts) JOIN (VALUES (TIMESTAMP '2025-01-01 00:00:01.125')) b(ts) ON a.ts=b.ts"
+  },
+  {
+    "id": "not_equal",
+    "sql": "SELECT a.k,b.k FROM (VALUES (0),(1),(2)) a(k) JOIN (VALUES (0),(1),(2)) b(k) ON a.k<>b.k"
+  },
+  {
+    "id": "never_match",
+    "sql": "SELECT a.k FROM (VALUES (1),(2)) a(k) JOIN (VALUES (1),(2)) b(k) ON FALSE"
+  },
+  {
+    "id": "cte_duplicate",
+    "sql": "WITH c(k) AS (VALUES (1),(1),(2)) SELECT a.k,b.k FROM c a JOIN c b ON a.k=b.k"
+  },
+  {
+    "id": "aggregate",
+    "sql": "SELECT a.k,COUNT(*) AS c,SUM(b.v) AS s,MIN(b.v) AS lo,MAX(b.v) AS hi,COUNT(DISTINCT b.v) AS d FROM (VALUES (1),(1),(2)) a(k) JOIN (VALUES (1,2),(1,4),(2,6)) b(k,v) ON a.k=b.k GROUP BY a.k HAVING COUNT(*)>0"
+  },
+  {
+    "id": "private_int_wrap",
+    "sql": "SELECT COUNT(*) AS c FROM (SELECT k+2147483647 AS k FROM (VALUES (1)) t(k)) a JOIN (VALUES (-2147483648)) b(k) ON a.k=b.k"
+  }
+]

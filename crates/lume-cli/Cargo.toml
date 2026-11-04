@@ -1,0 +1,23 @@
+[package]
+name = "lume-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+[[bin]]
+name = "lume"
+path = "src/main.rs"
+[dependencies]
+lume-core.workspace = true
+lume-application.workspace = true
+lume-sql.workspace = true
+lume-engine.workspace = true
+lume-cluster.workspace = true
+axum.workspace = true
+tokio.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+chrono.workspace = true
+getrandom = "0.3"

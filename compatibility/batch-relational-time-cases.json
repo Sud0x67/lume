@@ -1,0 +1,86 @@
+[
+  {
+    "id": "join",
+    "modes": [
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE ta_join(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')",
+      "CREATE TABLE tb_join(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')"
+    ],
+    "sql": "WITH c AS (SELECT a.n,a.ts FROM ta_join a JOIN tb_join b ON a.n=b.n) SELECT window_end,COUNT(*) AS c,SUM(n) AS s FROM TABLE(TUMBLE(TABLE c,DESCRIPTOR(ts),INTERVAL '10' SECOND)) GROUP BY window_start,window_end",
+    "accepted_modes": [
+      "batch"
+    ]
+  },
+  {
+    "id": "shared_join",
+    "modes": [
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE ta_shared_join(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')",
+      "CREATE TABLE tb_shared_join(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')"
+    ],
+    "sql": "WITH q AS (SELECT n,ts FROM ta_shared_join), c AS (SELECT a.n,a.ts FROM q a JOIN q b ON a.n=b.n) SELECT window_end,COUNT(*) AS c,SUM(n) AS s FROM TABLE(CUMULATE(TABLE c,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) GROUP BY window_start,window_end",
+    "accepted_modes": [
+      "batch"
+    ]
+  },
+  {
+    "id": "distinct_raw",
+    "modes": [
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE ta_distinct_raw(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')",
+      "CREATE TABLE tb_distinct_raw(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')"
+    ],
+    "sql": "WITH c AS (SELECT n,ts FROM ta_distinct_raw UNION ALL SELECT n,ts FROM ta_distinct_raw) SELECT DISTINCT window_start,window_end FROM TABLE(HOP(TABLE c,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) ORDER BY window_start,window_end",
+    "accepted_modes": [
+      "batch"
+    ]
+  },
+  {
+    "id": "distinct_agg",
+    "modes": [
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE ta_distinct_agg(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')",
+      "CREATE TABLE tb_distinct_agg(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')"
+    ],
+    "sql": "WITH c AS (SELECT n,ts FROM ta_distinct_agg UNION ALL SELECT n,ts FROM tb_distinct_agg) SELECT DISTINCT window_end,COUNT(*) AS c FROM TABLE(TUMBLE(TABLE c,DESCRIPTOR(ts),INTERVAL '10' SECOND)) GROUP BY window_start,window_end",
+    "accepted_modes": [
+      "batch"
+    ]
+  },
+  {
+    "id": "having_limit",
+    "modes": [
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE ta_having_limit(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')",
+      "CREATE TABLE tb_having_limit(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')"
+    ],
+    "sql": "WITH c AS (SELECT n,ts FROM ta_having_limit UNION ALL SELECT n,ts FROM tb_having_limit) SELECT window_end,SUM(n) AS s FROM TABLE(CUMULATE(TABLE c,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) WHERE n>1 GROUP BY window_start,window_end HAVING SUM(n)>2 ORDER BY s DESC,window_end LIMIT 3",
+    "accepted_modes": [
+      "batch"
+    ]
+  },
+  {
+    "id": "null_time",
+    "modes": [
+      "batch"
+    ],
+    "setup": [
+      "CREATE TABLE ta_null_time(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')",
+      "CREATE TABLE tb_null_time(n BIGINT,raw_ts STRING,ts AS CAST(raw_ts AS TIMESTAMP(3))) WITH ('connector'='filesystem','path'='__EVENTS__','format'='json')"
+    ],
+    "sql": "WITH c AS (SELECT n,CAST(NULL AS TIMESTAMP(3)) AS ts FROM ta_null_time) SELECT window_end,COUNT(*) AS c FROM TABLE(TUMBLE(TABLE c,DESCRIPTOR(ts),INTERVAL '10' SECOND)) GROUP BY window_start,window_end",
+    "accepted_modes": [
+      "batch"
+    ]
+  }
+]

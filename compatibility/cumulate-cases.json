@@ -1,0 +1,365 @@
+[
+  {
+    "id": "raw-columns",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT n,k,window_start,window_end,window_time FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "aggregate",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT window_start,window_end,COUNT(*) AS n,SUM(n) AS total FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) GROUP BY window_start,window_end",
+    "accepted": true
+  },
+  {
+    "id": "keyed-distinct",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT k,window_start,window_end,COUNT(DISTINCT n) AS n,SUM(DISTINCT n) AS total FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) GROUP BY k,window_start,window_end",
+    "accepted": true
+  },
+  {
+    "id": "window-time",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT window_start,window_end,window_time,AVG(n) AS avg_n,MIN(n) AS lo,MAX(n) AS hi FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) GROUP BY window_start,window_end,window_time",
+    "accepted": true
+  },
+  {
+    "id": "where-having",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT window_start,window_end,SUM(n) AS total FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) WHERE n>1 GROUP BY window_start,window_end HAVING SUM(n)>3",
+    "accepted": true
+  },
+  {
+    "id": "decimal",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT k,window_start,window_end,SUM(amount) AS total FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) GROUP BY k,window_start,window_end",
+    "accepted": true
+  },
+  {
+    "id": "positive-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND,INTERVAL '1' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "negative-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT n,window_start,window_end FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND,INTERVAL '-1' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "large-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT n,window_start,window_end FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND,INTERVAL '31' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "equal-step-size",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT n,window_start,window_end FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '10' SECOND,INTERVAL '10' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "direct-tvf",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT n,window_start,window_end FROM CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)",
+    "accepted": true
+  },
+  {
+    "id": "named-arguments",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT n,window_start,window_end FROM TABLE(CUMULATE(DATA=>TABLE __S__,TIMECOL=>DESCRIPTOR(ts),STEP=>INTERVAL '2' SECOND,SIZE=>INTERVAL '10' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "named-reordered-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT n,window_start,window_end FROM CUMULATE(DATA=>TABLE __S__,SIZE=>INTERVAL '10' SECOND,`OFFSET`=>INTERVAL '-1' SECOND,TIMECOL=>DESCRIPTOR(ts),STEP=>INTERVAL '2' SECOND)",
+    "accepted": true,
+    "known_reference_failure": {
+      "contains": "getFieldList",
+      "equivalent": "negative-offset"
+    }
+  },
+  {
+    "id": "empty",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "empty",
+    "sql": "SELECT window_start,window_end,COUNT(*) AS n FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) GROUP BY window_start,window_end",
+    "accepted": true
+  },
+  {
+    "id": "millisecond-step",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT n,window_start,window_end FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' SECOND,INTERVAL '2' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "zero-step",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0' SECOND,INTERVAL '10' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "negative-step",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '-2' SECOND,INTERVAL '10' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "zero-size",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '0' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "non-multiple",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '3' SECOND,INTERVAL '10' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "step-larger-than-size",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '12' SECOND,INTERVAL '10' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "non-timestamp-descriptor",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(n),INTERVAL '2' SECOND,INTERVAL '10' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "missing-step",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "missing-named-step",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(DATA=>TABLE __S__,TIMECOL=>DESCRIPTOR(ts),SIZE=>INTERVAL '10' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "duplicate-named-step",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(DATA=>TABLE __S__,TIMECOL=>DESCRIPTOR(ts),STEP=>INTERVAL '2' SECOND,STEP=>INTERVAL '3' SECOND,SIZE=>INTERVAL '12' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "no-watermark-stream",
+    "modes": [
+      "streaming"
+    ],
+    "source": "no-watermark",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "no-watermark-batch",
+    "modes": [
+      "batch"
+    ],
+    "source": "no-watermark",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "derived-batch",
+    "modes": [
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT c.window_start,c.window_end,c.total FROM (SELECT window_start,window_end,SUM(n) AS total FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) GROUP BY window_start,window_end) c WHERE c.total>3",
+    "accepted": true
+  },
+  {
+    "id": "shared-cumulative-batch",
+    "modes": [
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "WITH c AS (SELECT window_start,window_end,SUM(n) AS total FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) GROUP BY window_start,window_end) SELECT * FROM c UNION ALL SELECT * FROM c",
+    "accepted": true
+  },
+  {
+    "id": "null-time",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "null-time",
+    "sql": "SELECT * FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND))",
+    "accepted": true,
+    "accepted_modes": {
+      "streaming": false
+    }
+  },
+  {
+    "id": "unquoted-offset-name",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "source": "normal",
+    "sql": "SELECT * FROM TABLE(CUMULATE(DATA=>TABLE __S__,TIMECOL=>DESCRIPTOR(ts),STEP=>INTERVAL '2' SECOND,SIZE=>INTERVAL '10' SECOND,OFFSET=>INTERVAL '1' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "integer-average",
+    "sql": "SELECT AVG(CAST(n AS INT)) AS avg_i,AVG(n) AS avg_n FROM __S__",
+    "source": "normal",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true
+  },
+  {
+    "id": "integer-average-overflow",
+    "sql": "SELECT AVG(n) AS avg_n,AVG(DISTINCT n) AS avg_d FROM __S__",
+    "source": "wide-avg",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true
+  },
+  {
+    "id": "integer-average-negative",
+    "sql": "SELECT AVG(n) AS avg_n FROM __S__",
+    "source": "negative-avg",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true
+  },
+  {
+    "id": "integer-average-null",
+    "sql": "SELECT AVG(n) AS avg_n FROM __S__",
+    "source": "null-avg",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true
+  },
+  {
+    "id": "integer-average-nested",
+    "sql": "SELECT COALESCE(AVG(n),CAST(0 AS BIGINT)) AS avg_n,AVG(n)+1 AS shifted FROM __S__",
+    "source": "normal",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true
+  },
+  {
+    "id": "integer-average-cumulative",
+    "sql": "SELECT window_start,window_end,AVG(n) AS avg_n FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2' SECOND,INTERVAL '10' SECOND)) GROUP BY window_start,window_end",
+    "source": "wide-avg",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true
+  }
+]

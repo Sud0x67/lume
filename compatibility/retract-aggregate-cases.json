@@ -1,0 +1,2043 @@
+[
+  {
+    "id": "group-all",
+    "query": "SELECT g,COUNT(*) AS n,COUNT(v) AS nv,SUM(v) AS total,AVG(v) AS mean,MIN(v) AS lo,MAX(v) AS hi,MIN(s) AS first_s,MAX(s) AS last_s FROM t GROUP BY g",
+    "v_type": "BIGINT",
+    "events": [
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "before",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "after",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "group-distinct",
+    "query": "SELECT g,COUNT(DISTINCT v) AS n,SUM(DISTINCT v) AS total,AVG(DISTINCT v) AS mean,MIN(DISTINCT d) AS lo,MAX(DISTINCT d) AS hi FROM t GROUP BY g",
+    "v_type": "BIGINT",
+    "events": [
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "before",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "after",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "global-numeric",
+    "query": "SELECT COUNT(*) AS n,COUNT(d) AS nd,SUM(d) AS total,AVG(d) AS mean,SUM(f) AS fs,AVG(f) AS fa,MIN(s) AS first_s,MAX(s) AS last_s FROM t",
+    "v_type": "BIGINT",
+    "events": [
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "before",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "after",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "case-having",
+    "query": "SELECT g,CASE WHEN COUNT(*)>1 THEN SUM(d) ELSE CAST(NULL AS DECIMAL(38,2)) END AS total FROM t WHERE v IS NOT NULL GROUP BY g HAVING COUNT(*)>=1",
+    "v_type": "BIGINT",
+    "events": [
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "before",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "after",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "group-having",
+    "query": "SELECT g FROM t GROUP BY g HAVING COUNT(*)>1",
+    "v_type": "BIGINT",
+    "events": [
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "before",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "after",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "global-having",
+    "query": "SELECT COUNT(*) AS n FROM t HAVING COUNT(*)>1",
+    "v_type": "BIGINT",
+    "events": [
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "before",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "after",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "global-distinct",
+    "query": "SELECT COUNT(DISTINCT s) AS n,AVG(DISTINCT d) AS mean,SUM(DISTINCT f) AS total FROM t",
+    "v_type": "BIGINT",
+    "events": [
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "before",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 10
+          },
+          {
+            "Decimal": [
+              125,
+              2
+            ]
+          },
+          {
+            "String": "b"
+          },
+          {
+            "Float": 4609434218613702656
+          }
+        ]
+      },
+      {
+        "op": "after",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 5
+          },
+          {
+            "Decimal": [
+              50,
+              2
+            ]
+          },
+          {
+            "String": "a"
+          },
+          {
+            "Float": 4602678819172646912
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 2
+          },
+          "Null",
+          "Null",
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          "Null",
+          {
+            "Int": -2
+          },
+          {
+            "Decimal": [
+              -225,
+              2
+            ]
+          },
+          {
+            "String": "c"
+          },
+          {
+            "Float": 13835058055282163712
+          }
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 3
+          },
+          {
+            "Int": 7
+          },
+          {
+            "Decimal": [
+              525,
+              2
+            ]
+          },
+          {
+            "String": "d"
+          },
+          {
+            "Float": 4611686018427387904
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bigint-wrap",
+    "query": "SELECT SUM(v) AS total,AVG(v) AS mean,AVG(d) AS dmean FROM t",
+    "v_type": "BIGINT",
+    "events": [
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 9223372036854775807
+          },
+          {
+            "Decimal": [
+              -50,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 1
+          },
+          {
+            "Decimal": [
+              0,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 0
+          },
+          {
+            "Decimal": [
+              0,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 1
+          },
+          {
+            "Decimal": [
+              0,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 9223372036854775807
+          },
+          {
+            "Decimal": [
+              -50,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 0
+          },
+          {
+            "Decimal": [
+              0,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "int-wrap",
+    "query": "SELECT SUM(v) AS total,AVG(v) AS mean,AVG(d) AS dmean FROM t",
+    "v_type": "INT",
+    "events": [
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 2147483647
+          },
+          {
+            "Decimal": [
+              -50,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 1
+          },
+          {
+            "Decimal": [
+              0,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "insert",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 0
+          },
+          {
+            "Decimal": [
+              0,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 1
+          },
+          {
+            "Decimal": [
+              0,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 2147483647
+          },
+          {
+            "Decimal": [
+              -50,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      },
+      {
+        "op": "delete",
+        "row": [
+          {
+            "Int": 1
+          },
+          {
+            "Int": 0
+          },
+          {
+            "Decimal": [
+              0,
+              2
+            ]
+          },
+          "Null",
+          "Null"
+        ]
+      }
+    ]
+  }
+]

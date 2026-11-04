@@ -1,0 +1,90 @@
+import {test,expect} from '@playwright/test';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+
+test('five Worker stages expose their real graph and complete Savepoint, Stop and restore',async({page,request})=>{
+  test.skip(process.env.LUME_WORKER_STAGES_BROWSER!=='1','requires worker_stages_browser.py');
+  test.setTimeout(90000);
+  const jobs:string[]=[],errors:string[]=[];
+  const pids:number[]=JSON.parse(process.env.LUME_WORKER_STAGES_PIDS!);
+  const evidence=process.env.LUME_WORKER_STAGES_EVIDENCE!;
+  page.on('pageerror',e=>errors.push(e.message));
+  const getJob=async(id:string)=>{const job=await(await request.get(`/api/v1/jobs/${id}`)).json();expect(job.state,JSON.stringify(job.error)).not.toBe('failed');return job;};
+  try{
+    await page.goto('/');
+    const source=(name:string)=>`CREATE TABLE ${name}(id BIGINT,k AS id%4,v AS CAST(1 AS BIGINT)) WITH('connector'='datagen','rows-per-second'='4');`;
+    const sql="SET 'lume.state.backend'='disk';SET 'lume.memory.limit'='8388608';"+source('a')+source('b')+'WITH q AS(SELECT k,SUM(v) AS n FROM a GROUP BY k) SELECT COALESCE(q.k,b.k) AS bucket,COUNT(*) AS n,SUM(q.n) AS total FROM q FULL JOIN b ON q.k=b.k GROUP BY COALESCE(q.k,b.k)';
+    await page.getByRole('textbox',{name:'SQL 编辑器'}).fill(sql);
+    await page.getByRole('button',{name:'◇ 执行计划',exact:true}).click();
+    await expect(page.getByRole('region',{name:'物理执行计划'})).toContainText('change_stages');
+    const submitted=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/statements'));
+    await page.getByRole('button',{name:'▶ 运行 SQL',exact:true}).click();
+    const job=(await(await submitted).json()).job_ids[0];expect(job).toBeTruthy();jobs.push(job);
+    await expect.poll(async()=>Number((await getJob(job)).metrics.input_rows),{timeout:30000}).toBeGreaterThan(8);
+    await page.getByRole('button',{name:/作业管理/}).click();
+    await page.getByRole('row').filter({has:page.getByText(job,{exact:true})}).click();
+    await expect(page.getByText('多 Stage 关系变更恢复',{exact:true})).toBeVisible();
+    const graph=page.getByLabel('并行执行图');
+    await expect(graph.getByRole('button',{name:/Source: /})).toHaveCount(2);
+    await expect(graph.getByRole('button',{name:/Compute Stage /})).toHaveCount(3);
+    await expect(graph.getByRole('button',{name:/RowOp Exchange/})).toHaveCount(2);
+    await expect(graph.getByRole('button',{name:/Arrow Exchange/})).toHaveCount(2);
+    const live=await getJob(job);
+    expect(live.placements).toHaveLength(5);
+    expect(live.placements.map((p:{process_id:number})=>p.process_id).sort()).toEqual([...pids].sort());
+    for(const pid of pids)await expect(graph.getByText(`Worker PID ${pid}`,{exact:true})).toBeVisible();
+    await expect(graph).not.toContainText('规划节点 · 未部署');
+    await page.getByRole('button',{name:'恢复点',exact:true}).click();
+    await expect(page.getByText('当前保留全部恢复决定；周期点回收和手动释放尚未开放。',{exact:true})).toBeVisible();
+    const saveResponse=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/actions'));
+    await page.getByRole('button',{name:'创建 Savepoint',exact:true}).click();
+    const save=(await(await saveResponse).json()).id;
+    await expect.poll(async()=>(await(await request.get(`/api/v1/operations/${save}`)).json()).state).toBe('succeeded');
+    await page.getByRole('button',{name:'保存并停止',exact:true}).click();
+    await expect(page.getByText('已停止',{exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'释放保存点',exact:true})).toHaveCount(0);
+    const stopped=await getJob(job);
+    if(process.env.LUME_WORKER_STAGES_REBOOT){
+      const marker=process.env.LUME_WORKER_STAGES_REBOOT;
+      const origin=(await(await request.get('/api/v1/cluster')).json()).instance_id;
+      writeFileSync(marker,JSON.stringify({job,save,origin}));
+      await expect.poll(()=>existsSync(marker+'.done'),{timeout:30000}).toBeTruthy();
+      const cluster=await(await request.get('/api/v1/cluster')).json();
+      expect(cluster.instance_id).not.toBe(origin);expect(cluster.capabilities.durable_sql).toBeTruthy();
+      expect((await(await request.get(`/api/v1/operations/${save}`)).json()).state).toBe('succeeded');
+      expect((await getJob(job)).state).toBe('stopped');
+      await page.reload();await page.getByRole('button',{name:/作业管理/}).click();
+      await page.getByRole('row').filter({has:page.getByText(job,{exact:true})}).click();
+      await expect(page.getByText('多 Stage 关系变更恢复',{exact:true})).toBeVisible();
+      await page.getByRole('button',{name:'恢复点',exact:true}).click();
+    }
+    const restoring=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/jobs/restore'));
+    await page.getByRole('button',{name:'从此恢复 →',exact:true}).and(page.locator(':enabled')).click();
+    const next=(await(await restoring).json()).job_ids[0];expect(next).toBeTruthy();jobs.push(next);
+    await expect.poll(async()=>Number((await getJob(next)).metrics.input_rows),{timeout:30000}).toBeGreaterThan(Number(stopped.metrics.input_rows)+8);
+    await page.getByRole('button',{name:'保存并停止',exact:true}).click();
+    await expect(page.getByText('已停止',{exact:true})).toBeVisible();
+    const done=await getJob(next);
+    expect(done.placements.map((p:{process_id:number})=>p.process_id).sort()).toEqual([...pids].sort());
+    const cut=JSON.parse(JSON.parse(readFileSync(done.checkpoints[done.checkpoints.length-1].location,'utf8')).payload);
+    expect(cut.profile).toBe('sql_change_stages');expect(cut.version).toBe(1);
+    const [a,b]=cut.sources.map((s:{cut:{state:{offset:number}}})=>s.cut.state.offset);
+    const count=(n:number,k:number)=>Array.from({length:n},(_,i)=>i+1).filter(i=>i%4===k).length;
+    const expected:string[]=[];
+    for(let k=0;k<4;k++){const left=count(a,k),right=count(b,k);if(left||right)expected.push(`${k},${left&&right?right:left?1:right},${left&&right?left*right:left?left:''}`);}
+    expect(done.rows.map((r:(string|null)[])=>r.join(',')).sort()).toEqual(expected.sort());
+    await page.getByRole('button',{name:'结果',exact:true}).click();
+    await expect(page.getByRole('columnheader',{name:/bucket/})).toContainText('BIGINT');
+    await page.getByRole('button',{name:'执行图',exact:true}).click();
+    const root=graph.getByRole('button',{name:/Compute Stage 2/});
+    await root.scrollIntoViewIfNeeded();
+    await page.screenshot({path:evidence+'/desktop.png',fullPage:true});
+    await page.setViewportSize({width:390,height:844});await root.scrollIntoViewIfNeeded();
+    await expect(root).toBeInViewport({ratio:0.9});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+    await page.screenshot({path:evidence+'/mobile.png',fullPage:true});
+    expect(errors).toEqual([]);
+    writeFileSync(evidence+'/browser-result.json',JSON.stringify({status:'passed',live,stopped,done,save,source_offsets:[a,b],expected,page_errors:errors},null,2));
+  }finally{
+    for(const job of jobs)await request.post(`/api/v1/jobs/${job}/actions`,{data:{action:'cancel'}});
+  }
+});

@@ -1,0 +1,30 @@
+import { test, expect } from "@playwright/test";
+
+test("Broadcast probes share one build and globally resolve unmatched right rows", async ({ page }) => {
+  const job = process.env.LUME_BROADCAST_JOIN_JOB;
+  test.skip(!job, "requires broadcast_join_acceptance.py");
+  await page.goto("/");
+  await page.getByRole("button", { name: /作业管理/ }).click();
+  await page.getByRole("row").filter({ has: page.getByText(job!, { exact: true }) }).click();
+  const region = page.getByRole("region", { name: "关系 Stage" });
+  await expect(region.getByRole("row")).toHaveCount(11);
+  await expect(region.getByRole("row").filter({ hasText: "Broadcast Build" })).toHaveCount(1);
+  const probes = region.getByRole("row").filter({ hasText: "Broadcast Probe" });
+  await expect(probes).toHaveCount(4);
+  for (let p = 0; p < 4; p++) await expect(probes.nth(p)).toContainText(`[${p}]`);
+  const graph = page.getByLabel("并行执行图");
+  for (let id = 4; id < 8; id++) await expect(graph.locator(`path[data-to="rel-${id}"]`)).toHaveCount(2);
+  await expect(graph.locator('path[data-to="rel-8"]')).toHaveCount(5);
+  await expect(graph.locator('path[data-to="rel-9"]')).toHaveCount(1);
+  const pids = await probes.evaluateAll(rows => rows.map(r => r.children[2].textContent));
+  expect(new Set(pids).size).toBe(2);
+  await page.screenshot({ path: "../../test-results/console-broadcast-join.png", fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const final = graph.getByRole("button", { name: /Finalize/ });
+  await final.scrollIntoViewIfNeeded();
+  await expect(final).toBeInViewport({ ratio: 0.9 });
+  const finalCell = region.getByRole("row").filter({ hasText: "Finalize" }).getByRole("cell").first();
+  await finalCell.scrollIntoViewIfNeeded();
+  await expect(finalCell).toBeInViewport({ ratio: 0.9 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+});

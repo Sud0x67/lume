@@ -1,0 +1,83 @@
+[
+  {
+    "id": "broadcast-full-false-duplicate-null",
+    "sql": "SELECT l.k,r.k FROM (VALUES (1),(CAST(NULL AS INT))) AS l(k) FULL JOIN (VALUES (2),(2),(CAST(NULL AS INT))) AS r(k) ON FALSE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "broadcast-right-range-global-matches",
+    "sql": "SELECT l.k,r.k FROM (VALUES (3),(5)) AS l(k) RIGHT JOIN (VALUES (2),(2),(4),(7),(CAST(NULL AS INT))) AS r(k) ON l.k>r.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "broadcast-full-empty-left",
+    "sql": "SELECT l.k,r.k FROM (SELECT k FROM (VALUES (1)) AS a(k) WHERE k<0) AS l FULL JOIN (VALUES (CAST(NULL AS INT)),(CAST(NULL AS INT)),(2)) AS r(k) ON TRUE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "broadcast-full-empty-right",
+    "sql": "SELECT l.k,r.k FROM (VALUES (1),(CAST(NULL AS INT))) AS l(k) FULL JOIN (SELECT k FROM (VALUES (2)) AS b(k) WHERE k<0) AS r ON TRUE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "broadcast-full-null-row-identity",
+    "sql": "SELECT l.k,r.k FROM (VALUES (CAST(NULL AS INT)),(CAST(NULL AS INT))) AS l(k) FULL JOIN (VALUES (CAST(NULL AS INT)),(CAST(NULL AS INT))) AS r(k) ON TRUE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "broadcast-count-zero-columns-full",
+    "sql": "SELECT COUNT(*) FROM (VALUES (1),(2)) AS l(k) FULL JOIN (VALUES (3),(4),(5)) AS r(k) ON TRUE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "broadcast-count-zero-columns-empty-left",
+    "sql": "SELECT COUNT(*) FROM (SELECT k FROM (VALUES (1)) AS a(k) WHERE k<0) AS l RIGHT JOIN (VALUES (3),(4),(5)) AS r(k) ON TRUE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "broadcast-count-zero-columns-empty-right",
+    "sql": "SELECT COUNT(*) FROM (VALUES (1),(2)) AS l(k) FULL JOIN (SELECT k FROM (VALUES (3)) AS b(k) WHERE k<0) AS r ON TRUE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "broadcast-count-zero-columns-false",
+    "sql": "SELECT COUNT(*) FROM (VALUES (1),(2)) AS l(k) FULL JOIN (VALUES (3),(4),(5)) AS r(k) ON FALSE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  }
+]

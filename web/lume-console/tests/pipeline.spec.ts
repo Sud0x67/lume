@@ -1,0 +1,20 @@
+import {test,expect} from "@playwright/test";
+test("a real pipeline displays both Worker placements and bounded exchange metrics",async({page})=>{
+  const id=process.env.LUME_PIPELINE_JOB;
+  test.skip(!id,"requires the real source/compute graph in pipeline_acceptance.py");
+  const pids=JSON.parse(process.env.LUME_PIPELINE_PIDS!) as number[];
+  await page.goto("/");await page.getByRole("button",{name:/作业管理/}).click();
+  await expect(page.getByRole("button",{name:"从恢复点恢复",exact:true})).toBeDisabled();
+  await page.getByRole("row").filter({has:page.getByText(id!,{exact:true})}).click();
+  await expect(page.getByText("Arrow Exchange",{exact:true})).toBeVisible();
+  for(const pid of pids)await expect(page.getByText(`PID ${pid}`,{exact:true})).toBeVisible();
+  await page.screenshot({path:"../../test-results/console-pipeline.png",fullPage:true});
+  await page.getByRole("button",{name:"运行指标",exact:true}).click();
+  await expect(page.getByRole("region",{name:"Exchange 指标"})).toContainText("网络排队");
+  await page.getByRole("button",{name:"恢复点",exact:true}).click();
+  await expect(page.getByRole("button",{name:"创建 Savepoint",exact:true})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"保存并停止",exact:true})).toBeDisabled();
+  await expect(page.getByText(/此布局的周期快照与恢复尚未开放/)).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});

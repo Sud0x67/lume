@@ -1,0 +1,596 @@
+[
+  {
+    "id": "using-inner",
+    "sql": "SELECT * FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) INNER JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "qualified-inner",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk,a.lv,b.rv FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) INNER JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) ORDER BY 1,2,3,4,5",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "using-left",
+    "sql": "SELECT * FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) LEFT JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "qualified-left",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk,a.lv,b.rv FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) LEFT JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) ORDER BY 1,2,3,4,5",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "using-right",
+    "sql": "SELECT * FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) RIGHT JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "qualified-right",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk,a.lv,b.rv FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) RIGHT JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) ORDER BY 1,2,3,4,5",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "using-full",
+    "sql": "SELECT * FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) FULL JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "qualified-full",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk,a.lv,b.rv FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) FULL JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) ORDER BY 1,2,3,4,5",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "qualified-stars",
+    "sql": "SELECT a.*,b.* FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) FULL JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) ORDER BY 1,2,3,4",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "using-order",
+    "sql": "SELECT * FROM (VALUES (10,1,100)) a(v,k,x) JOIN (VALUES (100,1,20)) b(x,k,w) USING(k,x)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "natural-order",
+    "sql": "SELECT * FROM (VALUES (10,1,100)) a(v,k,x) NATURAL JOIN (VALUES (100,1,20)) b(x,k,w)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "natural-inner",
+    "sql": "SELECT * FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) NATURAL INNER JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "natural-left",
+    "sql": "SELECT * FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) NATURAL LEFT JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "natural-right",
+    "sql": "SELECT * FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) NATURAL RIGHT JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "natural-full",
+    "sql": "SELECT * FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) NATURAL FULL JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "natural-no-common",
+    "sql": "SELECT * FROM (VALUES (1),(2)) a(x) NATURAL JOIN (VALUES (3),(4)) b(y) ORDER BY 1,2",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "natural-no-common-empty",
+    "sql": "SELECT * FROM (SELECT k FROM (VALUES (1)) t(k) WHERE FALSE) a NATURAL FULL JOIN (VALUES (2)) b(v)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "widen-inner",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk FROM (VALUES (1),(2)) a(k) INNER JOIN (VALUES (CAST(1 AS BIGINT)),(CAST(3 AS BIGINT))) b(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "widen-left",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk FROM (VALUES (1),(2)) a(k) LEFT JOIN (VALUES (CAST(1 AS BIGINT)),(CAST(3 AS BIGINT))) b(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "widen-right",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk FROM (VALUES (1),(2)) a(k) RIGHT JOIN (VALUES (CAST(1 AS BIGINT)),(CAST(3 AS BIGINT))) b(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "widen-full",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (CAST(1 AS BIGINT)),(CAST(3 AS BIGINT))) b(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "decimal-common",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk FROM (VALUES (CAST(1.20 AS DECIMAL(6,2)))) a(k) FULL JOIN (VALUES (CAST(1.2 AS DECIMAL(9,1))),(CAST(3.4 AS DECIMAL(9,1)))) b(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-using",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk,c.k AS ck FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) FULL JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) FULL JOIN (VALUES (1),(4)) c(k) USING(k) ORDER BY 1,2,3,4",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-on",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk,c.v FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) FULL JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) JOIN (VALUES (1,99),(3,88)) c(id,v) ON k=c.id ORDER BY 1,2,3,4",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "where-group-having",
+    "sql": "SELECT k,COUNT(*) AS n FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) FULL JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) WHERE k IS NOT NULL GROUP BY k HAVING k>0 ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "alias-joined",
+    "sql": "SELECT j.* FROM ((VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) FULL JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k)) j ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "shared-using",
+    "sql": "WITH c(k,v) AS (VALUES (1,10),(1,20),(2,30)) SELECT k,a.v,b.v AS bv FROM c a JOIN c b USING(k) ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "union-using",
+    "sql": "SELECT k FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k) UNION SELECT 4 ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "count-only",
+    "sql": "SELECT COUNT(*) AS n FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) a(k,lv) FULL JOIN (VALUES (1,'x'),(3,'y'),(CAST(NULL AS INT),'z')) b(k,rv) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "bad-unused-pruned",
+    "sql": "WITH c(k,bad) AS (SELECT k,CAST('invalid' AS INT) FROM (VALUES (1),(2)) t(k)) SELECT k FROM c a JOIN c b USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "missing-left",
+    "sql": "SELECT * FROM (VALUES (1)) a(x) JOIN (VALUES (1)) b(k) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "missing-right",
+    "sql": "SELECT * FROM (VALUES (1)) a(k) JOIN (VALUES (1)) b(x) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "duplicate-using",
+    "sql": "SELECT * FROM (VALUES (1)) a(k) JOIN (VALUES (1)) b(k) USING(k,k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "incompatible",
+    "sql": "SELECT * FROM (VALUES (1)) a(k) JOIN (VALUES (TRUE)) b(k) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "ambiguous-nonkey",
+    "sql": "SELECT v FROM (VALUES (1,2)) a(k,v) JOIN (VALUES (1,3)) b(k,v) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "unknown-qualified",
+    "sql": "SELECT z.k FROM (VALUES (1)) a(k) JOIN (VALUES (1)) b(k) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "same-alias",
+    "sql": "SELECT * FROM (VALUES (1)) a(k) JOIN (VALUES (1)) a(k) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "cross-using",
+    "sql": "SELECT * FROM (VALUES (1)) a(k) CROSS JOIN (VALUES (1)) b(k) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "natural-cross",
+    "sql": "SELECT * FROM (VALUES (1)) a(k) NATURAL CROSS JOIN (VALUES (1)) b(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "ambiguous-left",
+    "sql": "SELECT * FROM ((VALUES (1)) a(k) JOIN (VALUES (1)) b(k) ON TRUE) JOIN (VALUES (1)) c(k) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "where-merged",
+    "sql": "SELECT k FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) WHERE k>0",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "where-qualified",
+    "sql": "SELECT k FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) WHERE a.k>0 ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "group-merged",
+    "sql": "SELECT k,COUNT(*) FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) GROUP BY k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "group-qualified",
+    "sql": "SELECT a.k,COUNT(*) AS n FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) GROUP BY a.k ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "having-merged",
+    "sql": "SELECT a.k,COUNT(*) AS n FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) GROUP BY a.k HAVING k>0",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "order-merged",
+    "sql": "SELECT k FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) ORDER BY k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "order-expression",
+    "sql": "SELECT k FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) ORDER BY k+0",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "project-expression",
+    "sql": "SELECT k+0 AS n FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "project-case",
+    "sql": "SELECT CASE WHEN k IS NULL THEN 0 ELSE k END AS n FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-star",
+    "sql": "SELECT * FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) FULL JOIN (VALUES (1),(4)) c(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-keys",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk,c.k AS ck FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) FULL JOIN (VALUES (1),(4)) c(k) USING(k) ORDER BY 1,2,3,4",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "reversed-keys",
+    "sql": "SELECT k FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) RIGHT JOIN (VALUES (1),(4)) c(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "duplicate-left",
+    "sql": "SELECT * FROM (VALUES (1)) a(k) JOIN (VALUES (2)) b(k) ON TRUE JOIN (VALUES (1)) c(k) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "natural-duplicate-left",
+    "sql": "SELECT * FROM (VALUES (1)) a(k) JOIN (VALUES (2)) b(k) ON TRUE NATURAL JOIN (VALUES (1)) c(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-condition-keys",
+    "sql": "SELECT k,a.k AS ak,b.k AS bk,c.k AS ck FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) FULL JOIN (VALUES (3),(4)) c(k) USING(k) ORDER BY 1,2,3,4",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-condition-star",
+    "sql": "SELECT * FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) FULL JOIN (VALUES (3),(4)) c(k) USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-condition-filter",
+    "sql": "SELECT * FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) FULL JOIN (VALUES (3),(4)) c(k) USING(k) WHERE b.k=3 ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-group",
+    "sql": "SELECT k,COUNT(*) AS n FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) FULL JOIN (VALUES (3),(4)) c(k) USING(k) GROUP BY k ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "nested-order",
+    "sql": "SELECT * FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) FULL JOIN (VALUES (3),(4)) c(k) USING(k) ORDER BY k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "natural-explicit",
+    "sql": "SELECT k FROM (VALUES (1),(CAST(NULL AS INT))) a(k) NATURAL FULL JOIN (VALUES (1),(3)) b(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "natural-expr",
+    "sql": "SELECT k+0 AS n FROM (VALUES (1),(CAST(NULL AS INT))) a(k) NATURAL FULL JOIN (VALUES (1),(3)) b(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "natural-group",
+    "sql": "SELECT k,COUNT(*) AS n FROM (VALUES (1),(CAST(NULL AS INT))) a(k) NATURAL FULL JOIN (VALUES (1),(3)) b(k) GROUP BY k ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "natural-where",
+    "sql": "SELECT * FROM (VALUES (1),(CAST(NULL AS INT))) a(k) NATURAL FULL JOIN (VALUES (1),(3)) b(k) WHERE k>0",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "natural-single-nullable",
+    "sql": "SELECT k FROM (VALUES (1),(CAST(NULL AS INT))) a(k) NATURAL JOIN (VALUES (1)) b(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "using-single-nullable",
+    "sql": "SELECT k FROM (VALUES (1),(CAST(NULL AS INT))) a(k) JOIN (VALUES (1)) b(k) USING(k)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-star-group",
+    "sql": "SELECT *,COUNT(*) AS n FROM (VALUES (1),(2)) a(k) FULL JOIN (VALUES (1),(3)) b(k) USING(k) FULL JOIN (VALUES (3),(4)) c(k) USING(k) GROUP BY k ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  }
+]

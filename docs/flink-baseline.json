@@ -1,0 +1,55 @@
+{
+  "purpose": "Lume design reference and Flink SQL grammar baseline",
+  "status": "fixed-reference-with-partial-expression-differential",
+  "upstream": "https://github.com/apache/flink",
+  "release_tag": "release-2.0.0",
+  "tag_object": "56611aba639bd9adfcc8b14d5d65bdf43b7ca6c8",
+  "commit": "cc017da9ae12ea58d473d730a84d39440ef928a3",
+  "compatibility_scope": [
+    "flink-2.0-sql-syntax"
+  ],
+  "excluded_compatibility": [
+    "flink-rest-api",
+    "flink-sql-gateway-client-protocol",
+    "flink-java-binary-api",
+    "flink-checkpoint-binary-format"
+  ],
+  "connector_versions": {
+    "kafka": {
+      "release_tag": "v4.0.0",
+      "tag_object": "95ac285846a250e984021005da878e90786a20b7",
+      "commit": "681e686a4c9865301de0652e7fc7388f662f5a65",
+      "flink_version": "2.0.0",
+      "upstream": "https://github.com/apache/flink-connector-kafka",
+      "scope": "source and append sink configuration subset; exactly-once requires Lume commit markers; no Java connector differential validation"
+    }
+  },
+  "source_paths": {
+    "sql_parser": "flink-table/flink-sql-parser/src/main/codegen/includes/parserImpls.ftl",
+    "sql_parser_config": "flink-table/flink-sql-parser/src/main/codegen/config.fmpp",
+    "sql_parser_tests": "flink-table/flink-sql-parser/src/test/java/org/apache/flink/sql/parser/FlinkSqlParserImplTest.java",
+    "execution_mode": "flink-runtime/src/main/java/org/apache/flink/streaming/api/graph/StreamGraphGenerator.java",
+    "async_state": "flink-runtime/src/main/java/org/apache/flink/runtime/asyncprocessing/AsyncExecutionController.java",
+    "dashboard": "flink-runtime-web/web-dashboard"
+  },
+  "differential_suites": [
+    {
+      "cases": "compatibility/expression-cases.json",
+      "runner": "compatibility/flink-2.0-runner",
+      "command": "python3 scripts/flink_expression_acceptance.py",
+      "coverage": "logical types and final row multisets for 65 curated expression cases in streaming and batch",
+      "matching_checks": 129,
+      "registered_differences": 1,
+      "full_sql_equivalence": false
+    },
+    {
+      "cases": "compatibility/sort-cases.json",
+      "runner": "compatibility/flink-2.0-runner",
+      "command": "python3 scripts/flink_sort_acceptance.py",
+      "coverage": "ordered batch rows and normalized logical types for 12 curated ORDER BY cases",
+      "matching_checks": 11,
+      "registered_differences": 1,
+      "full_sql_equivalence": false
+    }
+  ]
+}

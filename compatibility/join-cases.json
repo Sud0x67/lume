@@ -1,0 +1,146 @@
+[
+  {
+    "id": "inner-duplicates-null",
+    "sql": "SELECT l.k,l.v,r.k AS rk,r.v AS rv FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) AS l(k,v) INNER JOIN (VALUES (1,'x'),(1,'y'),(3,'z'),(CAST(NULL AS INT),'m')) AS r(k,v) ON l.k=r.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "left-duplicates-null",
+    "sql": "SELECT l.k,l.v,r.k AS rk,r.v AS rv FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) AS l(k,v) LEFT JOIN (VALUES (1,'x'),(1,'y'),(3,'z'),(CAST(NULL AS INT),'m')) AS r(k,v) ON l.k=r.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "right-duplicates-null",
+    "sql": "SELECT l.k,l.v,r.k AS rk,r.v AS rv FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) AS l(k,v) RIGHT JOIN (VALUES (1,'x'),(1,'y'),(3,'z'),(CAST(NULL AS INT),'m')) AS r(k,v) ON l.k=r.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "full-duplicates-null",
+    "sql": "SELECT l.k,l.v,r.k AS rk,r.v AS rv FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) AS l(k,v) FULL JOIN (VALUES (1,'x'),(1,'y'),(3,'z'),(CAST(NULL AS INT),'m')) AS r(k,v) ON l.k=r.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "outer-residual",
+    "sql": "SELECT l.v,r.v AS rv FROM (VALUES (1,'a'),(1,'b'),(2,'c'),(CAST(NULL AS INT),'n')) AS l(k,v) FULL JOIN (VALUES (1,'x'),(1,'y'),(3,'z'),(CAST(NULL AS INT),'m')) AS r(k,v) ON l.k=r.k AND r.v='x'",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "cross-empty-projection",
+    "sql": "SELECT COUNT(*) FROM (VALUES (1),(2)) AS a(x) CROSS JOIN (VALUES (3),(4),(5)) AS b(y)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "non-equi",
+    "sql": "SELECT a.x,b.y FROM (VALUES (1),(2)) AS a(x) FULL JOIN (VALUES (2),(3)) AS b(y) ON a.x<b.y",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "grouped-derived",
+    "sql": "SELECT a.k,a.n,b.v FROM (SELECT k,COUNT(*) AS n FROM (VALUES (1),(1),(2)) AS t(k) GROUP BY k) AS a CROSS JOIN (VALUES (3),(4)) AS b(v)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "distinct-cardinality",
+    "sql": "SELECT COUNT(*) FROM (SELECT DISTINCT k FROM (VALUES (1),(1),(2)) AS t(k)) AS a CROSS JOIN (VALUES (3),(4)) AS b(v)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "empty-outer",
+    "sql": "SELECT a.k,b.k AS bk FROM (SELECT k FROM (VALUES (1)) AS t(k) WHERE FALSE) AS a FULL JOIN (VALUES (2),(3)) AS b(k) ON a.k=b.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "mixed-numeric",
+    "sql": "SELECT a.k,b.k AS bk FROM (VALUES (1),(2)) AS a(k) JOIN (VALUES (CAST(1 AS DECIMAL(10,2))),(CAST(2 AS DECIMAL(10,2)))) AS b(k) ON a.k=b.k ORDER BY b.k DESC",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "qualified-star",
+    "sql": "SELECT a.*,b.v FROM (VALUES (1,2),(2,4)) AS a(k,v) LEFT JOIN (VALUES (1,7),(3,8)) AS b(k,v) ON a.k=b.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "derived-limit",
+    "sql": "SELECT COUNT(*) FROM (SELECT k FROM (VALUES (1),(2),(3)) AS t(k) ORDER BY k DESC LIMIT 2) AS a CROSS JOIN (VALUES (3),(4)) AS b(v)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "comma-precedence",
+    "sql": "SELECT a.k,b.v,c.v AS cv FROM (VALUES (1)) AS a(k), (VALUES (2)) AS b(v) JOIN (VALUES (2),(3)) AS c(v) ON b.v=c.v",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-join",
+    "sql": "SELECT a.k,b.k AS bk,c.k AS ck FROM (VALUES (1),(2)) AS a(k) LEFT JOIN (VALUES (1),(3)) AS b(k) ON a.k=b.k FULL JOIN (VALUES (2),(3)) AS c(k) ON a.k=c.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "wide-decimal",
+    "sql": "SELECT a.k,CAST('12345678901234567890.12' AS DECIMAL(38,2)) AS amount,b.v FROM (VALUES (1),(2)) AS a(k) LEFT JOIN (VALUES (1,'x'),(1,'y')) AS b(k,v) ON a.k=b.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  }
+]

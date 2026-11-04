@@ -1,0 +1,722 @@
+[
+  {
+    "id": "fraction",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.234567' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "padded-fraction",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '01.050' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "fraction-nine",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0.123456789' SECOND(2,9)))",
+    "accepted": true
+  },
+  {
+    "id": "precision-one",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '9.01' SECOND(1,2)))",
+    "accepted": true
+  },
+  {
+    "id": "explicit-leading",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '100' SECOND(3)))",
+    "accepted": true
+  },
+  {
+    "id": "leading-four",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1000' SECOND(4)))",
+    "accepted": true
+  },
+  {
+    "id": "leading-ten",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1000000000' SECOND(10)))",
+    "accepted": true
+  },
+  {
+    "id": "leading-max",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2147483647' SECOND(10)))",
+    "accepted": true
+  },
+  {
+    "id": "leading-zeroes",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '000000000000000001' SECOND(2)))",
+    "accepted": true
+  },
+  {
+    "id": "signed-positive",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL + '1.5' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "double-negative",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL - '-1.5' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "padded-literal",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '  +1.5  ' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "single-day",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' DAY))",
+    "accepted": true
+  },
+  {
+    "id": "single-hour",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' HOUR))",
+    "accepted": true
+  },
+  {
+    "id": "single-minute",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' MINUTE))",
+    "accepted": true
+  },
+  {
+    "id": "plural-days",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' DAYS))",
+    "accepted": true
+  },
+  {
+    "id": "plural-hours",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' HOURS))",
+    "accepted": true
+  },
+  {
+    "id": "plural-minutes",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' MINUTES))",
+    "accepted": true
+  },
+  {
+    "id": "plural-seconds",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.125' SECONDS))",
+    "accepted": true
+  },
+  {
+    "id": "day-hour",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0 01' DAY TO HOUR))",
+    "accepted": true
+  },
+  {
+    "id": "day-minute",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0 00:01' DAY TO MINUTE))",
+    "accepted": true
+  },
+  {
+    "id": "day-second",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0 0:0:1.2345' DAY TO SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "hour-minute",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0:01' HOUR TO MINUTE))",
+    "accepted": true
+  },
+  {
+    "id": "hour-second",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0:0:1.2345' HOUR TO SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "minute-second",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0:1.2345' MINUTE TO SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "compound-precision",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0 00:00:1.23456789' DAY(3) TO SECOND(9)))",
+    "accepted": true
+  },
+  {
+    "id": "compound-plurals",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0 00:00:1.250' DAYS TO SECONDS))",
+    "accepted": true
+  },
+  {
+    "id": "tumble-fraction",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.000' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "tumble-negative-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.000' SECOND,INTERVAL '-0.1259' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "tumble-external-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.000' SECOND,INTERVAL - '-0:00.1259' MINUTE TO SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "hop-fraction",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(HOP(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0.250' SECOND,INTERVAL '1.000' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "hop-negative-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(HOP(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0.250' SECOND,INTERVAL '1.000' SECOND,INTERVAL '-0.1259' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "hop-external-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(HOP(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0.250' SECOND,INTERVAL '1.000' SECOND,INTERVAL - '-0:00.1259' MINUTE TO SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "cumulate-fraction",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0.250' SECOND,INTERVAL '1.000' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "cumulate-negative-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0.250' SECOND,INTERVAL '1.000' SECOND,INTERVAL '-0.1259' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "cumulate-external-offset",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(CUMULATE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0.250' SECOND,INTERVAL '1.000' SECOND,INTERVAL - '-0:00.1259' MINUTE TO SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "compound-watermark",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0 00:00:00.125999' DAY TO SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.250' SECOND))",
+    "accepted": true
+  },
+  {
+    "id": "named-cumulative",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL + '0.1259' SECOND",
+    "accepted": true,
+    "sql": "SELECT n,window_start,window_end,window_time FROM CUMULATE(DATA=>TABLE __S__,TIMECOL=>DESCRIPTOR(ts),STEP=>INTERVAL '0.250' SECOND,SIZE=>INTERVAL '0:01' MINUTE TO SECOND,`OFFSET`=>INTERVAL '-0.125' SECOND)"
+  },
+  {
+    "id": "reject-default-leading",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '100' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "reject-zero-leading",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '000100' SECOND(2)))",
+    "accepted": false
+  },
+  {
+    "id": "reject-zero-precision",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' SECOND(0)))",
+    "accepted": false
+  },
+  {
+    "id": "large-leading-precision",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' SECOND(11)))",
+    "accepted": true
+  },
+  {
+    "id": "reject-fraction-zero-precision",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' SECOND(2,0)))",
+    "accepted": false
+  },
+  {
+    "id": "large-fraction-precision",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' SECOND(2,10)))",
+    "accepted": true
+  },
+  {
+    "id": "reject-fraction-exceeds",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.23' SECOND(2,1)))",
+    "accepted": false
+  },
+  {
+    "id": "reject-default-fraction-exceeds",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.0000001' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "reject-empty-fraction",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "reject-missing-integer",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '.5' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "reject-decimal-minute",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.2' MINUTE))",
+    "accepted": false
+  },
+  {
+    "id": "reject-hour-overflow",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1 24' DAY TO HOUR))",
+    "accepted": false
+  },
+  {
+    "id": "reject-minute-overflow",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1 23:60' DAY TO MINUTE))",
+    "accepted": false
+  },
+  {
+    "id": "reject-second-overflow",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1:60' MINUTE TO SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "reject-secondary-three-digits",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1:000' HOUR TO MINUTE))",
+    "accepted": false
+  },
+  {
+    "id": "reject-extra-space",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1  2' DAY TO HOUR))",
+    "accepted": false
+  },
+  {
+    "id": "reject-tab-separator",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1\t2' DAY TO HOUR))",
+    "accepted": false
+  },
+  {
+    "id": "reject-space-after-sign",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '- 1.5' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "reject-same-units",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' SECOND TO SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "reject-reversed-units",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' HOUR TO DAY))",
+    "accepted": false
+  },
+  {
+    "id": "reject-illegal-leading-fraction",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' HOUR(2,3)))",
+    "accepted": false
+  },
+  {
+    "id": "reject-leading-int-overflow",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '2147483648' SECOND(10)))",
+    "accepted": false
+  },
+  {
+    "id": "reject-quoted-unit",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' `SECOND`))",
+    "accepted": false
+  },
+  {
+    "id": "reject-exponent",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1e3' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "reject-not-number",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL 'NaN' SECOND))",
+    "accepted": false
+  },
+  {
+    "id": "reject-trailing-precision-nonsecond",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' DAY TO HOUR(2)))",
+    "accepted": false
+  },
+  {
+    "id": "reject-year-window",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' YEAR))",
+    "accepted": false
+  },
+  {
+    "id": "reject-year-month-window",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1-2' YEAR TO MONTH))",
+    "accepted": false
+  },
+  {
+    "id": "reject-submillisecond-zero-size",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0.000000001' SECOND(2,9)))",
+    "accepted": false
+  },
+  {
+    "id": "reject-zero-leading-fraction",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "accepted": false,
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '0.125' SECOND(0)))"
+  },
+  {
+    "id": "reject-precision-int-overflow",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "accepted": false,
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' SECOND(2147483648)))"
+  },
+  {
+    "id": "reject-fraction-precision-int-overflow",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "accepted": false,
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' SECOND(2,2147483648)))"
+  },
+  {
+    "id": "explicit-long-fraction",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "accepted": true,
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1.1234567890' SECOND(2,10)))"
+  },
+  {
+    "id": "leading-precision-int-max",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "watermark": "INTERVAL '0.125' SECOND",
+    "accepted": true,
+    "sql": "SELECT n,window_start,window_end,window_time FROM TABLE(TUMBLE(TABLE __S__,DESCRIPTOR(ts),INTERVAL '1' SECOND(2147483647)))"
+  }
+]

@@ -1,0 +1,1352 @@
+[
+  {
+    "id": "full",
+    "query": "SELECT a.k AS ak,a.v AS av,b.k AS bk,b.v AS bv FROM a FULL JOIN b ON a.k=b.k",
+    "events": [
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "insert",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "before",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "after",
+        "row": [
+          3,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "before",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "a",
+        "op": "after",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "delete",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "filtered-left",
+    "query": "SELECT a.k AS ak,b.v AS bv FROM a LEFT JOIN b ON a.k=b.k AND a.v<b.v WHERE b.v IS NULL OR b.v>2",
+    "events": [
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "insert",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "before",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "after",
+        "row": [
+          3,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "before",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "a",
+        "op": "after",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "delete",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nested",
+    "query": "SELECT a.k AS ak,b.v AS bv,c.v AS cv FROM a FULL JOIN b ON a.k=b.k LEFT JOIN c ON b.k=c.k",
+    "events": [
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "insert",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "before",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "after",
+        "row": [
+          3,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "before",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "a",
+        "op": "after",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "delete",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "union-branch",
+    "query": "SELECT x.k AS k,y.v AS v FROM (SELECT k,v FROM a UNION ALL SELECT k,v FROM c) x FULL JOIN b y ON x.k=y.k",
+    "events": [
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "insert",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "before",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "after",
+        "row": [
+          3,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "before",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "a",
+        "op": "after",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "delete",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "union-root",
+    "query": "SELECT a.k AS k FROM a LEFT JOIN b ON a.k=b.k UNION ALL SELECT k FROM c",
+    "events": [
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "insert",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "before",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "after",
+        "row": [
+          3,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "before",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "a",
+        "op": "after",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "delete",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "root-aggregate",
+    "query": "SELECT a.k AS k,COUNT(*) AS n,COUNT(b.v) AS matched,SUM(b.v) AS total,MIN(b.v) AS lo,MAX(b.v) AS hi FROM a FULL JOIN b ON a.k=b.k GROUP BY a.k",
+    "events": [
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "insert",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "before",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "after",
+        "row": [
+          3,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "before",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "a",
+        "op": "after",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "delete",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "private-aggregate",
+    "query": "SELECT x.k AS k,x.n AS n,b.v AS v FROM (SELECT k,COUNT(*) AS n FROM a GROUP BY k) x FULL JOIN b ON x.k=b.k",
+    "events": [
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "insert",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "before",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "after",
+        "row": [
+          3,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "before",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "a",
+        "op": "after",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "delete",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "global-aggregate",
+    "query": "SELECT COUNT(*) AS n,AVG(a.v) AS mean FROM a FULL JOIN b ON a.k=b.k",
+    "events": [
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "insert",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "before",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "after",
+        "row": [
+          3,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "before",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "a",
+        "op": "after",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "delete",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "self-join",
+    "query": "SELECT x.k AS k,y.v AS v FROM a x FULL JOIN a y ON x.k=y.k",
+    "events": [
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "insert",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "b",
+        "op": "insert",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "insert",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "before",
+        "row": [
+          1,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "after",
+        "row": [
+          3,
+          4
+        ]
+      },
+      {
+        "table": "a",
+        "op": "before",
+        "row": [
+          1,
+          2
+        ]
+      },
+      {
+        "table": "a",
+        "op": "after",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "c",
+        "op": "delete",
+        "row": [
+          1,
+          4
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          null,
+          10
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          null,
+          9
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          2,
+          null
+        ]
+      },
+      {
+        "table": "a",
+        "op": "delete",
+        "row": [
+          3,
+          3
+        ]
+      },
+      {
+        "table": "b",
+        "op": "delete",
+        "row": [
+          3,
+          4
+        ]
+      }
+    ]
+  }
+]

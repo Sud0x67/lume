@@ -1,0 +1,9 @@
+[package]
+name = "lume-sql"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+[dependencies]
+lume-core.workspace = true
+lume-application.workspace = true

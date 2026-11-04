@@ -1,0 +1,339 @@
+[
+  {
+    "id": "case_decimal",
+    "sql": "SELECT CASE WHEN FALSE THEN 0.1 ELSE 0.12 END",
+    "accepted": true
+  },
+  {
+    "id": "coalesce_decimal",
+    "sql": "SELECT COALESCE(0.1,0.12)",
+    "accepted": true
+  },
+  {
+    "id": "coalesce_null",
+    "sql": "SELECT COALESCE(NULL,CAST(NULL AS DECIMAL(25,4)),0.12)",
+    "accepted": true
+  },
+  {
+    "id": "case_untyped",
+    "sql": "SELECT CASE WHEN TRUE THEN NULL ELSE NULL END",
+    "accepted": false
+  },
+  {
+    "id": "coalesce_untyped",
+    "sql": "SELECT COALESCE(NULL,NULL)",
+    "accepted": false
+  },
+  {
+    "id": "root_null",
+    "sql": "SELECT NULL",
+    "accepted": false
+  },
+  {
+    "id": "case_typed_null",
+    "sql": "SELECT CASE WHEN TRUE THEN CAST(NULL AS DECIMAL(25,4)) ELSE 0.12 END",
+    "accepted": true
+  },
+  {
+    "id": "case_int",
+    "sql": "SELECT CASE WHEN TRUE THEN CAST(1 AS INT) ELSE CAST(2 AS BIGINT) END",
+    "accepted": true
+  },
+  {
+    "id": "nullif_decimal",
+    "sql": "SELECT NULLIF(0.1,0.12)",
+    "accepted": true
+  },
+  {
+    "id": "nullif_typed_null",
+    "sql": "SELECT NULLIF(NULL,CAST(1 AS BIGINT))",
+    "accepted": false
+  },
+  {
+    "id": "nullif_numeric",
+    "sql": "SELECT NULLIF(CAST(1 AS INT),CAST(2 AS BIGINT))",
+    "accepted": true
+  },
+  {
+    "id": "case_condition",
+    "sql": "SELECT CASE WHEN 1 THEN 0.1 ELSE 0.12 END",
+    "accepted": false
+  },
+  {
+    "id": "case_bad_branch",
+    "sql": "SELECT CASE WHEN TRUE THEN 0.1 ELSE 'x' END",
+    "accepted": false
+  },
+  {
+    "id": "coalesce_bad_branch",
+    "sql": "SELECT COALESCE(0.1,'x')",
+    "accepted": false
+  },
+  {
+    "id": "cast_bad_nested",
+    "sql": "SELECT CAST(BOGUS(1) AS BIGINT)",
+    "accepted": false
+  },
+  {
+    "id": "upper_numeric",
+    "sql": "SELECT UPPER(1)",
+    "accepted": false
+  },
+  {
+    "id": "upper_arity",
+    "sql": "SELECT UPPER('a','b')",
+    "accepted": false
+  },
+  {
+    "id": "abs_string",
+    "sql": "SELECT ABS('1')",
+    "accepted": false
+  },
+  {
+    "id": "concat_numeric",
+    "sql": "SELECT CONCAT('a',1)",
+    "accepted": false
+  },
+  {
+    "id": "concat_zero",
+    "sql": "SELECT CONCAT()",
+    "accepted": false
+  },
+  {
+    "id": "coalesce_one",
+    "sql": "SELECT COALESCE(0.12)",
+    "accepted": true
+  },
+  {
+    "id": "coalesce_zero",
+    "sql": "SELECT COALESCE()",
+    "accepted": false
+  },
+  {
+    "id": "count_unknown",
+    "sql": "SELECT COUNT(BOGUS(1))",
+    "accepted": false
+  },
+  {
+    "id": "substring",
+    "sql": "SELECT SUBSTRING('abcd',2,2)",
+    "accepted": true
+  },
+  {
+    "id": "simple_case",
+    "sql": "SELECT CASE CAST(2 AS BIGINT) WHEN CAST(1 AS BIGINT) THEN 0.1 WHEN CAST(2 AS BIGINT) THEN 0.123 ELSE 0.12 END",
+    "accepted": true
+  },
+  {
+    "id": "nested_null",
+    "sql": "SELECT CAST(CASE WHEN TRUE THEN NULL ELSE NULL END AS BIGINT)",
+    "accepted": false
+  },
+  {
+    "id": "nested_precision",
+    "sql": "SELECT (CASE WHEN FALSE THEN 0.1 ELSE 0.12 END) * 10.0",
+    "accepted": true
+  },
+  {
+    "id": "typed_mismatch",
+    "sql": "SELECT CASE WHEN FALSE THEN 0.1 ELSE TRUE END",
+    "accepted": false
+  },
+  {
+    "id": "decimal_zeros",
+    "sql": "SELECT 0.00",
+    "accepted": true
+  },
+  {
+    "id": "decimal_leading",
+    "sql": "SELECT 000.12",
+    "accepted": true
+  },
+  {
+    "id": "decimal_manyzero",
+    "sql": "SELECT 0001.20",
+    "accepted": true
+  },
+  {
+    "id": "decimal_fractionzero",
+    "sql": "SELECT 0.001",
+    "accepted": true
+  },
+  {
+    "id": "int_small",
+    "sql": "SELECT 1",
+    "accepted": true
+  },
+  {
+    "id": "int_big",
+    "sql": "SELECT 2147483648",
+    "accepted": true
+  },
+  {
+    "id": "substring_zero",
+    "sql": "SELECT SUBSTRING('abcd',0,2)",
+    "accepted": true
+  },
+  {
+    "id": "substring_neg",
+    "sql": "SELECT SUBSTRING('abcd',-1,2)",
+    "accepted": true
+  },
+  {
+    "id": "substring_neglen",
+    "sql": "SELECT SUBSTRING('abcd',1,-1)",
+    "accepted": true
+  },
+  {
+    "id": "substring_tail",
+    "sql": "SELECT SUBSTRING('abcd',2)",
+    "accepted": true
+  },
+  {
+    "id": "substring_far",
+    "sql": "SELECT SUBSTRING('abcd',9,3)",
+    "accepted": true
+  },
+  {
+    "id": "coalesce_null_one",
+    "sql": "SELECT COALESCE(NULL)",
+    "accepted": false
+  },
+  {
+    "id": "nullif_second_null",
+    "sql": "SELECT NULLIF(0.1,NULL)",
+    "accepted": true
+  },
+  {
+    "id": "int_arith",
+    "sql": "SELECT CAST(1 AS INT)+CAST(2 AS INT)",
+    "accepted": true
+  },
+  {
+    "id": "cast_null",
+    "sql": "SELECT CAST(NULL AS BIGINT)",
+    "accepted": true
+  },
+  {
+    "id": "zero_values",
+    "sql": "SELECT v FROM (VALUES (NULL),(NULL)) AS t(v)",
+    "accepted": false
+  },
+  {
+    "id": "nested_conditional_values",
+    "sql": "SELECT v FROM (VALUES (CASE WHEN FALSE THEN 0.1 ELSE 0.12 END),(COALESCE(NULL,0.123)),(CAST(NULL AS DECIMAL(4,3)))) AS t(v)",
+    "accepted": true
+  },
+  {
+    "id": "case_multiple",
+    "sql": "SELECT CASE WHEN FALSE THEN 0.1 WHEN TRUE THEN 0.123 ELSE 0.12 END",
+    "accepted": true
+  },
+  {
+    "id": "case_condition_null",
+    "sql": "SELECT CASE WHEN NULL THEN 1 ELSE 2 END",
+    "accepted": true
+  },
+  {
+    "id": "case_unicode",
+    "sql": "SELECT SUBSTRING('a😀中文z' FROM 2 FOR 3),CHAR_LENGTH('a😀中文z')",
+    "accepted": true
+  },
+  {
+    "id": "substring_left_bounds",
+    "sql": "SELECT SUBSTRING('abcd',-9,2),SUBSTRING('abcd',1,0),SUBSTRING('abcd',-4,2)",
+    "accepted": true
+  },
+  {
+    "id": "numeric_double_branch",
+    "sql": "SELECT COALESCE(CAST(NULL AS DOUBLE),0.12), CASE WHEN TRUE THEN CAST(1 AS INT) ELSE CAST(2 AS DOUBLE) END",
+    "accepted": true
+  },
+  {
+    "id": "comparison_mixed",
+    "sql": "SELECT 0.10 IN (0.1,0.2),0.10 BETWEEN 0.1 AND 0.12,NULLIF(0.1,CAST(0.12 AS DOUBLE))",
+    "accepted": true
+  },
+  {
+    "id": "lazy_branches",
+    "sql": "SELECT CASE WHEN TRUE THEN 0.12 ELSE 1.0/0.0 END,COALESCE(0.123,1.0/0.0)",
+    "accepted": true
+  },
+  {
+    "id": "group_case",
+    "sql": "SELECT CASE WHEN COUNT(*)>0 THEN SUM(v) ELSE 0.1 END,COALESCE(MIN(v),0.1234) FROM (VALUES (0.1),(0.12),(-1.234),(CAST(NULL AS DECIMAL(4,3)))) AS t(v)",
+    "accepted": true
+  },
+  {
+    "id": "group_empty",
+    "sql": "SELECT COALESCE(SUM(v),0.1234),COUNT(CAST(NULL AS BIGINT)) FROM (VALUES (0.1),(0.12)) AS t(v) WHERE FALSE",
+    "accepted": true,
+    "intentional_differences": {
+      "streaming": {
+        "reason": "Lume initializes the global aggregate at bounded EOF so its final relation matches batch SQL; Flink 2.0 streaming emits no row for this empty input.",
+        "flink_rows": [],
+        "lume_rows": [
+          [
+            "0.12",
+            "0"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "decimal_division_precision",
+    "sql": "SELECT 0.00000001/0.00000003,0.00000002/0.00000003,-0.00000002/0.00000003",
+    "accepted": true
+  },
+  {
+    "id": "decimal_wide_intermediate",
+    "sql": "SELECT CAST('0.123456789012345678901234567890' AS DECIMAL(38,30))*CAST('0.123456789012345678901234567890' AS DECIMAL(38,30))",
+    "accepted": true
+  },
+  {
+    "id": "decimal_modulo",
+    "sql": "SELECT 1.25 % 0.2, -1.25 % 0.2",
+    "accepted": true
+  },
+  {
+    "id": "condition_cast_bad",
+    "sql": "SELECT CAST(BOGUS(1) AS BIGINT) IS NULL",
+    "accepted": false
+  },
+  {
+    "id": "not_type",
+    "sql": "SELECT NOT 1",
+    "accepted": false
+  },
+  {
+    "id": "comparison_type",
+    "sql": "SELECT TRUE = 1",
+    "accepted": false
+  },
+  {
+    "id": "arithmetic_type",
+    "sql": "SELECT CAST(1 AS DOUBLE) + '2'",
+    "accepted": false
+  },
+  {
+    "id": "substring_arity",
+    "sql": "SELECT SUBSTRING('abc')",
+    "accepted": false
+  },
+  {
+    "id": "substring_type",
+    "sql": "SELECT SUBSTRING('abc',TRUE)",
+    "accepted": false
+  },
+  {
+    "id": "coalesce_bad_unused",
+    "sql": "SELECT COALESCE(1,BOGUS(2))",
+    "accepted": false
+  },
+  {
+    "id": "explicit_integer_division_cast",
+    "sql": "SELECT CAST(1/2 AS DECIMAL(10,2)),CAST(CAST(1 AS INT)/CAST(2 AS INT) AS DECIMAL(10,2))",
+    "accepted": true
+  }
+]

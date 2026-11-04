@@ -1,0 +1,1285 @@
+{
+  "baseline": "cc017da9ae12ea58d473d730a84d39440ef928a3",
+  "full_flink_differential_validation": false,
+  "features": [
+    {
+      "id": "ddl.create-table.basic",
+      "parse": "implemented",
+      "execute": "implemented",
+      "tests": [
+        "flink_syntax::watermark_and_statement_set",
+        "local_execution::stream_batch_window_equivalence"
+      ]
+    },
+    {
+      "id": "query.window.tumble",
+      "parse": "implemented",
+      "execute": "implemented",
+      "tests": [
+        "local_execution::stream_batch_window_equivalence"
+      ]
+    },
+    {
+      "id": "query.window.hop",
+      "parse": "implemented",
+      "execute": "implemented",
+      "tests": [
+        "local_execution::window_filter_and_overlapping_windows"
+      ]
+    },
+    {
+      "id": "query.aggregate.basic",
+      "parse": "implemented",
+      "execute": "implemented",
+      "tests": [
+        "local_execution::values_group_sort_and_empty_count",
+        "local_execution::updating_stream_materializes_correctly"
+      ]
+    },
+    {
+      "id": "query.values.common-type",
+      "parse": "implemented",
+      "execute": "implemented",
+      "tests": [
+        "values_types::decimal_values_keep_every_rows_scale_in_both_modes",
+        "values_types::values_widen_integers_decimals_and_typed_nulls",
+        "values_types::incompatible_values_fail_during_planning"
+      ],
+      "known_difference": "No implicit mixed TIMESTAMP/TIMESTAMP_LTZ conversion. Typed NULL is recommended for Flink scripts; Lume permits bare NULL in otherwise typed VALUES columns. CHAR/VARCHAR lengths and exact nullability are not yet inferred."
+    },
+    {
+      "id": "query.aggregate.expression-traversal",
+      "parse": "implemented",
+      "execute": "implemented",
+      "tests": [
+        "values_types::aggregate_predicates_and_case_materialize_identically_in_both_modes",
+        "values_types::aggregate_traversal_rejects_ungrouped_and_nested_references",
+        "values_types::values_must_not_execute_aggregates_without_an_input"
+      ]
+    },
+    {
+      "id": "sql.statement-set",
+      "parse": "implemented",
+      "execute": "unsupported",
+      "tests": [
+        "flink_syntax::watermark_and_statement_set"
+      ]
+    },
+    {
+      "id": "runtime.checkpoint",
+      "execute": "implemented",
+      "tests": [
+        "recovery::stopped_aggregate_resumes_with_exact_accumulators_and_source_offset",
+        "recovery::durable_file_commit_recovers_both_decision_and_acknowledgement_crashes_without_duplicates",
+        "scripts/recovery_acceptance.py"
+      ],
+      "scope": "local-single-task"
+    },
+    {
+      "id": "connector.kafka.source",
+      "connector_version": "4.0.0 (Flink 2.0.0)",
+      "parse": "implemented",
+      "execute": "implemented",
+      "scope": "local single topic append JSON; fixed batch bounds; explicit per-partition recovery",
+      "tests": [
+        "kafka_options::kafka_bounds_are_planner_properties_not_limit_guesses",
+        "kafka_options::kafka_rejects_unknown_and_contradictory_properties_before_io",
+        "scripts/kafka_acceptance.py"
+      ],
+      "known_difference": "Requires all initial specific partition offsets; no topic ID verification, idle timeout, external group offset commits, TLS/SASL or full connector configuration. No Java connector differential validation."
+    },
+    {
+      "id": "connector.kafka.sink",
+      "connector_version": "4.0.0 (Flink 2.0.0)",
+      "execute": "implemented",
+      "scope": "local append JSON; at-least-once or transactional publication with durable journals and Lume commit markers",
+      "tests": [
+        "kafka_options::kafka_sink_table_does_not_require_a_source_group_id",
+        "kafka_options::kafka_exactly_once_requires_durable_epoch_configuration",
+        "kafka_options::kafka_json_sink_rejects_updating_relations_and_unrelated_transaction_settings",
+        "kafka_sink::tests::kafka_json_preserves_numeric_types_and_decimal_precision",
+        "scripts/kafka_acceptance.py"
+      ],
+      "known_difference": "Exactly-once requires lume.kafka.commit-marker-topic, protected compact-only marker storage, durable local journals and read_committed consumers. No keys/CDC, multi-worker transactions, output Topic ID verification or Java connector differential validation."
+    },
+    {
+      "id": "runtime.state.disk",
+      "execute": "implemented",
+      "scope": "local online grouped state, separate DISTINCT membership and event-time indexes; portable full external snapshots",
+      "tests": [
+        "disk_state::high_cardinality_state_exceeds_task_memory_and_finishes_on_disk",
+        "disk_state::single_key_distinct_uses_disk_membership_and_exact_accumulators",
+        "disk_state::disk_windows_restore_distinct_timers_and_averages_from_portable_state",
+        "disk_state::disk_timer_order_handles_pre_epoch_time_without_waiting_for_eof",
+        "state::tests::state_port_reads_own_writes_and_pages_across_deleted_keys",
+        "state::tests::portable_snapshot_is_fixed_before_later_working_mutations",
+        "state::tests::cancelled_state_export_publishes_no_recovery_file",
+        "scripts/disk_state_acceptance.py",
+        "tests/disk-state.spec.ts"
+      ],
+      "known_difference": "Lume settings and snapshot v4; bounded cache/entries/pages are not a total process RSS guarantee. No incremental snapshots, manual snapshot disposal, rescale, schema migration or remote state."
+    },
+    {
+      "id": "runtime.distributed",
+      "execute": "planned",
+      "tests": []
+    },
+    {
+      "id": "runtime.external-memory",
+      "execute": "planned",
+      "tests": []
+    },
+    {
+      "id": "runtime.savepoint.local",
+      "execute": "implemented",
+      "scope": "latest-lineage-only; no rescaling",
+      "tests": [
+        "recovery::checkpoint_corruption_is_detected_and_live_lineage_is_fenced",
+        "tests/console.spec.ts"
+      ]
+    },
+    {
+      "id": "runtime.checkpoint.retention",
+      "execute": "implemented",
+      "scope": "local leased lineage; bounded periodic points, pinned manual points, referenced state/Kafka journals and default orphan caches",
+      "tests": [
+        "retention::retention_preserves_pins_shared_state_latest_and_real_terminal_restore",
+        "retention::corrupted_owned_manifest_fails_closed_before_any_deletion",
+        "retention::uncertain_or_stale_completion_cannot_start_collection",
+        "retention::ambiguous_manifest_names_do_not_authorize_file_collection",
+        "retention::orphan_cache_cleanup_is_lease_local_and_never_follows_symlinks",
+        "scripts/retention_acceptance.py",
+        "scripts/kafka_acceptance.py"
+      ],
+      "known_difference": "Latest decision and Final remain protected; explicit non-latest manual disposal and provenance-owned file staging are separate implemented capabilities. No storage quota, legacy unowned pending inference, whole-lineage retirement, remote or cross-machine collection. Historical branch restore is not enabled by pinning."
+    },
+    {
+      "id": "console.snapshot-attempts",
+      "execute": "implemented",
+      "scope": "recent 100 in-process attempts with preparation, durable decision, completion, failure and recovery-required phases; cleanup warnings",
+      "tests": [
+        "snapshot_attempts::completed_snapshot_reports_all_phases",
+        "snapshot_attempts::preparation_failure_has_no_commit_decision",
+        "snapshot_attempts::decision_ack_loss_reports_recovery_required_and_resumes_once",
+        "snapshot_attempts::external_ack_loss_reports_recovery_required_and_resumes_once",
+        "tests/snapshot-status.spec.ts",
+        "scripts/disk_state_acceptance.py"
+      ],
+      "known_difference": "Volatile views; no historical reconstruction on Coordinator restart or in-task periodic failure tolerance. Optional application-owned automatic restart is a separate capability."
+    },
+    {
+      "id": "query.expression.common-type",
+      "parse": "implemented",
+      "execute": "implemented",
+      "tests": [
+        "expression_types::all_conditional_branches_contribute_to_type_and_result",
+        "expression_types::literal_widths_and_lexical_decimal_precision_are_preserved",
+        "expression_types::nested_values_and_empty_aggregates_preserve_conditional_scale",
+        "expression_types::only_selected_conditional_values_are_evaluated",
+        "expression_types::invalid_nested_types_functions_and_untyped_nulls_fail_before_execution",
+        "expression_types::coerced_conditional_aggregate_resumes_from_memory_and_disk_snapshots",
+        "scripts/flink_expression_acceptance.py"
+      ],
+      "known_difference": "Partial fixed-release differential: 129 matching mode/cases plus 1 explicitly tested EOF/empty-global-aggregate difference. No full SQL, nullability, type length, overload or overflow equivalence."
+    },
+    {
+      "id": "query.expression.decimal-arithmetic",
+      "execute": "implemented",
+      "tests": [
+        "expression_types::decimal_arithmetic_uses_declared_scale_and_wide_exact_intermediates",
+        "scripts/flink_expression_acceptance.py",
+        "expression_types::explicit_cast_in_legacy_plan_preserves_integer_division_semantics"
+      ],
+      "scope": "typed exact numeric arithmetic with bounded big integer intermediates and Decimal128 state; 38 significant digit division then declared scale",
+      "known_difference": "Checked overflow/invalid value errors are not full Flink behavioral equivalence."
+    },
+    {
+      "id": "query.expression.substring",
+      "parse": "implemented",
+      "execute": "implemented",
+      "tests": [
+        "expression_types::substring_handles_unicode_positions_lengths_and_sql_standard_form",
+        "scripts/flink_expression_acceptance.py"
+      ],
+      "scope": "comma and FROM/FOR syntax; Unicode, negative/zero positions and optional lengths"
+    },
+    {
+      "id": "control.operations.local",
+      "execute": "implemented",
+      "scope": "process-local native control operations with atomic keyed admission, exact snapshot association, restore readiness and immutable terminal outcomes",
+      "tests": [
+        "control_operations::periodic_snapshots_cannot_complete_a_queued_manual_operation",
+        "control_operations::stop_waits_for_task_termination_after_committed_snapshot",
+        "control_operations::concurrent_restore_retries_admit_one_job_and_replay_without_revalidating_source",
+        "control_operations::post_decision_errors_and_panics_require_recovery_but_preparation_failure_does_not",
+        "control_operations::restore_requires_recovery_readiness_and_queued_cancellation_runs_no_user_code",
+        "control_operations::registry_limit_preserves_replay_and_does_not_disable_shutdown_cancellation",
+        "scripts/control_acceptance.py",
+        "tests/control-retry.spec.ts",
+        "tests/control-epoch.spec.ts",
+        "control_operations::dispatched_manual_checkpoint_waits_for_its_own_correlated_runtime_start"
+      ],
+      "known_difference": "Lume Native API. This row covers the in-memory control variant; optional durable control/SQL registries and browser SQL tickets are separate capabilities. Shared local storage does not provide HA fencing."
+    },
+    {
+      "id": "runtime.worker-rpc.v1",
+      "execute": "implemented",
+      "scope": "independent full-plan Workers with atomic keyed admission, slot/byte reservations, ordered bounded events, callback gates, incarnation/owner guards, leases and cached liveness; one Task per job",
+      "tests": [
+        "deployment::reservation_checks_slots_bytes_and_retained_admissions_without_overflow",
+        "worker::tests::cancellation_preserves_decided_commit_events_and_waits_for_ack",
+        "worker::tests::callback_failure_returns_to_the_worker_at_the_same_gate",
+        "worker::tests::lease_expiration_releases_a_blocked_gate_and_discards_unowned_reports",
+        "worker::tests::oversized_event_is_a_resource_failure_with_a_bounded_terminal_report",
+        "scripts/cluster_acceptance.py",
+        "examples/worker_commit_fault.rs",
+        "tests/cluster.spec.ts"
+      ],
+      "known_difference": "Frozen v1 plans with correlated v3 control on modern Workers; old v1-only Workers retain legacy control. Opt-in bounded streaming restart uses shared local storage and new Attempts; no durable Coordinator admission/history or HA fencing. Reservations do not guarantee process RSS."
+    },
+    {
+      "id": "runtime.pipeline.v2",
+      "execute": "implemented",
+      "scope": "one append-only Source and one Compute Task on distinct Worker instances, Forward Arrow IPC with byte credits and ordered progress/EOF; shared existing streaming/batch compute and durable Final output",
+      "tests": [
+        "credits::receiver_credits_are_returned_only_after_delivery_and_ack",
+        "credits::forged_future_and_stale_cursors_do_not_release_outstanding_data",
+        "credits::byte_and_frame_limits_bound_tiny_control_frames",
+        "channel::tests::packet_replay_and_rejected_ack_leave_the_credit_cut_unchanged",
+        "channel::tests::ipc_zero_column_singleton_preserves_its_row_count",
+        "channel::tests::malformed_ipc_lengths_and_missing_terminator_are_rejected_before_decode",
+        "channel::tests::encoding_a_single_large_row_cannot_grow_a_wire_frame_past_budget",
+        "scripts/pipeline_acceptance.py",
+        "tests/pipeline.spec.ts"
+      ],
+      "known_difference": "Frozen Lume Native v2 layout/protocol, explicitly selected with --pipeline-version 2. Nonterminal snapshots and pipeline restore are a separate v3 capability. No Hash/Broadcast, multi-input alignment, automatic graph restart, durable Coordinator or HA fencing. Requires shared local filesystem; reservations are not an RSS guarantee."
+    },
+    {
+      "id": "runtime.pipeline.checkpoint.v3",
+      "execute": "implemented",
+      "scope": "one Source and one Compute on distinct Workers; ordered Forward Barrier, fixed Source cut plus compute state, durable single-Sink decision, Source Ready and explicit restore; strict manual request correlation in local and modern remote runtimes",
+      "tests": [
+        "control_operations::dispatched_manual_checkpoint_waits_for_its_own_correlated_runtime_start",
+        "worker::tests::correlated_control_validates_before_admission_and_retains_the_active_token",
+        "scripts/barrier_acceptance.py",
+        "examples/barrier_commit_fault.rs",
+        "scripts/kafka_acceptance.py (LUME_KAFKA_PIPELINE=1)",
+        "tests/barrier.spec.ts"
+      ],
+      "known_difference": "Lume Native v3 envelopes preserve frozen v1/v2 DTOs and v4 manifests. Compute writer allocates lineage-local IDs; no global multi-source epoch, multi-input alignment, Hash/Broadcast, in-flight channel persistence, persistent Coordinator or HA fencing. Optional live-Coordinator restart is a separate capability. Shared local filesystem and latest-only restore; connector-specific output guarantees."
+    },
+    {
+      "id": "runtime.streaming.automatic-restart",
+      "execute": "implemented",
+      "scope": "application-owned bounded I/O-failure retries in the same Job, fresh Attempts and placements, latest durable decision selected under writer lock, modern Worker incarnation refresh, cancellation/Stop isolation and actual Console history; full-plan and single-Forward v3 layouts",
+      "tests": [
+        "automatic_restart::io_failure_restarts_same_job_from_durable_cut_with_new_placements_and_settles_old_commands",
+        "automatic_restart::retries_are_bounded_and_validation_errors_are_not_retried",
+        "automatic_restart::cancellation_during_backoff_never_deploys_another_attempt",
+        "automatic_restart::stop_intent_prevents_automatic_restart",
+        "automatic_restart::real_commit_failure_recovers_the_unreported_newest_decision_and_rejects_corruption_or_live_writer",
+        "scripts/restart_acceptance.py",
+        "scripts/kafka_acceptance.py (LUME_KAFKA_PIPELINE=1 LUME_KAFKA_RESTART=1)",
+        "tests/restart.spec.ts"
+      ],
+      "known_difference": "Native opt-in deployment policy, default disabled, max 100 retries. Requires an existing latest durable checkpoint and shared local storage; no replay from a newly selected Source boundary. No persistent Coordinator/job history, initial-source genesis, HA fencing, dynamic Worker registration, multi-input recovery or batch Stage retry. Resource and unverified protocol conflicts do not retry."
+    },
+    {
+      "id": "runtime.batch.external-sort",
+      "execute": "implemented",
+      "scope": "budgeted sorted runs, four-way and leveled merge, exact typed keys, global LIMIT, bounded sink preview, disposable default-root cleanup and native Worker sort diagnostics; local, whole-plan, pipelined and blocking Stage single-Compute layouts",
+      "tests": [
+        "sort::tests::many_runs_merge_stably_with_nulls_and_bounded_metadata_and_buffers",
+        "sort::tests::limit_cancellation_and_single_row_budget_are_enforced",
+        "sort::tests::corrupt_runs_counts_frames_and_types_fail_before_publish",
+        "sort::tests::codec_preserves_decimal_float_bits_unicode_and_timestamp_and_rejects_wrong_schema",
+        "sort::tests::merge_cancellation_and_run_creation_io_error_leave_no_owned_files",
+        "sort_cleanup::startup_cleanup_skips_live_lineages_unknown_files_and_links",
+        "scripts/sort_acceptance.py",
+        "tests/sort.spec.ts"
+      ],
+      "known_difference": "Batch only; reusable blocking partitions and Stage retry are separate capabilities. No parallel global merge or parallel global DISTINCT; bounded Join results can feed the final sort kernel through relational stages. Temporary sort runs are not checkpoints. Buffer estimates are not a whole-process RSS bound. Streaming ORDER BY retains bounded in-memory state. Custom/global temporary roots have no startup orphan sweep."
+    },
+    {
+      "id": "query.order-by.flink-null-collation",
+      "parse": "implemented",
+      "execute": "implemented",
+      "scope": "ASC NULLS FIRST / DESC NULLS LAST defaults, explicit NULLS choices, normalized typed sort keys shared by batch and bounded streaming",
+      "tests": [
+        "local_execution::stream_and_batch_sort_share_explicit_and_default_null_ordering",
+        "scripts/flink_sort_acceptance.py"
+      ],
+      "known_difference": "12 curated batch oracle cases: 11 ordered result/type matches and 1 exact signed-zero constant CAST difference. No full SQL, nullability or bitwise floating-point constant-folding equivalence."
+    },
+    {
+      "id": "runtime.worker-resources.v4",
+      "execute": "implemented",
+      "scope": "optional owner/instance-checked latest sort diagnostics, independent of execution/control ACKs and leases; original v1/v2/v3 DTOs unchanged",
+      "tests": [
+        "scripts/sort_acceptance.py",
+        "tests/sort.spec.ts"
+      ],
+      "known_difference": "Volatile diagnostics, not durable execution history. Does not renew leases, reconstruct terminal replay counters, or guarantee process RSS."
+    },
+    {
+      "id": "runtime.batch.blocking-stages.v5",
+      "execute": "implemented",
+      "scope": "one immutable Forward partition; fixed Source boundary before first poll, sealed producer Attempt, Source/Compute sequential deployment, single-slot resource reuse, bounded stage retries, valid partition reuse or fixed-input rematerialization, durable Final reconciliation and old-lineage cleanup",
+      "tests": [
+        "batch::consumer_requires_seal_and_retries_preserve_or_invalidate_the_partition",
+        "shuffle::sealed_input_roundtrips_zero_columns_and_rejects_corruption_and_foreign_producer",
+        "shuffle::recomputation_reuses_original_file_list_and_refuses_changed_input",
+        "scripts/batch_acceptance.py",
+        "scripts/kafka_acceptance.py (LUME_KAFKA_BATCH=1)",
+        "tests/batch.spec.ts"
+      ],
+      "known_difference": "Legacy Forward two-stage contract, single compute kernel. Durable Coordinator and Hash/parallel variants are separate capabilities. No arbitrary SQL DAG, nonterminal batch restore, stage savepoints or HA fencing. Failed artifacts retain no quota/manual release; reservations are not an RSS guarantee."
+    },
+    {
+      "id": "runtime.worker-resources.v5",
+      "execute": "implemented",
+      "scope": "owner/instance-checked latest Shuffle and Sort diagnostics plus native v5 stage deployment; old execution/control, plan and checkpoint encodings unchanged",
+      "tests": [
+        "scripts/batch_acceptance.py",
+        "tests/batch.spec.ts"
+      ],
+      "known_difference": "Volatile last-observed diagnostics, not durable history or current disk inventory. Queries neither ACK nor renew leases."
+    },
+    {
+      "id": "runtime.batch.external-distinct",
+      "parse": "implemented",
+      "execute": "implemented",
+      "scope": "budgeted SELECT DISTINCT over typed projected/final aggregate rows; requested ordering plus all-column tie keys, sorted runs and final adjacent-row deduplication, unique-row LIMIT and existing Final Sink recovery in four single-Compute layouts",
+      "tests": [
+        "sort::tests::distinct_combines_requested_order_with_all_columns_across_runs_and_limits",
+        "sort::tests::distinct_reads_and_validates_duplicate_records_instead_of_skipping_corrupt_runs",
+        "batch_distinct::distinct_after_projection_and_aggregation_applies_limit_to_unique_rows",
+        "batch_distinct::floating_distinct_keeps_signed_zeros_and_json_roundtrips_nonfinite_values",
+        "batch_distinct::batch_never_publishes_a_partial_distinct_checkpoint",
+        "scripts/distinct_acceptance.py",
+        "scripts/flink_distinct_acceptance.py",
+        "tests/distinct.spec.ts"
+      ],
+      "known_difference": "Single Compute, no parallel local/global DISTINCT or external Hash algorithm. Runs retain duplicates until final output. Per-row/frame limits and result-preview budgets still apply; no process RSS or disk quota guarantee. Streaming retains its old bounded set and v4 checkpoint. Curated 38 mode/case oracle checks, not full SQL/nullable/NaN-payload equivalence."
+    },
+    {
+      "id": "format.json.nonfinite-double",
+      "execute": "implemented",
+      "scope": "native API and filesystem JSON preserve nonfinite DOUBLE as NaN/inf/-inf strings rather than conflating with NULL; JSON Source casts strings back to DOUBLE",
+      "tests": [
+        "batch_distinct::floating_distinct_keeps_signed_zeros_and_json_roundtrips_nonfinite_values",
+        "scripts/distinct_acceptance.py",
+        "scripts/flink_distinct_acceptance.py"
+      ],
+      "known_difference": "Lume JSON representation. Finite doubles remain numeric. Kafka JSON Sink continues to reject nonfinite numbers; arbitrary NaN payload bits are not preserved by textual JSON."
+    },
+    {
+      "id": "ddl.computed-columns",
+      "parse": "implemented",
+      "execute": "implemented",
+      "scope": "physical-column-only deterministic expressions, type resolution including forward physical references, physical/logical Source projection, unused computed-column pruning with streaming Watermark evaluation rules, virtual Sink columns, derived Kafka partition time, frozen v4 recovery and Source operator capability/placement",
+      "tests": [
+        "computed_columns::computed_dependency_types_and_source_operator_membership_are_resolved_before_io",
+        "computed_columns::physical_json_and_csv_ignore_supplied_computed_values_and_restore_partial_batches",
+        "computed_columns::computed_sink_columns_are_not_written_and_parquet_reconstructs_them",
+        "computed_columns::computed_expansion_has_a_source_budget",
+        "computed_columns::derived_watermark_and_decimal_state_survive_stop_restore_in_frozen_v4",
+        "scripts/computed_acceptance.py",
+        "scripts/flink_computed_acceptance.py",
+        "scripts/kafka_acceptance.py (LUME_KAFKA_PIPELINE=1 LUME_KAFKA_COMPUTED=1)",
+        "tests/computed.spec.ts"
+      ],
+      "known_difference": "Existing scalar subset and timestamp precision <=3; no computed-to-computed dependencies, metadata columns, PROCTIME, subqueries, UDF or complete nullable inference. Physical columns remain decoded; oversized expanded batches fail explicitly. Only case-scoped Flink value/type/error validation, not complete SQL or identical physical plans. Optional Worker computed_columns advertisement is required for Source computation; protocol/manifest shapes remain frozen."
+    },
+    {
+      "id": "runtime.batch.hash-partition-set.v8",
+      "execute": "implemented",
+      "scope": "v1 stable hash routing with 2..32 sealed members, fixed Source boundary, complete-set legacy consumer, persisted routing, integrity and rematerialization",
+      "tests": [
+        "partition::versioned_hash_routing_has_stable_typed_golden_vectors_and_rejects_invalid_keys",
+        "scripts/hash_shuffle_acceptance.py"
+      ],
+      "known_difference": "Shared local storage and one Source; Lume routing is not Flink internal partitioning compatibility."
+    },
+    {
+      "id": "runtime.batch.partition-compute.v9",
+      "execute": "implemented",
+      "scope": "partition-local computation when grouping proof permits, resource-bounded waves, private accepted results and one global Finalize, independently repaired results and durable original topology",
+      "tests": [
+        "scripts/parallel_batch_acceptance.py",
+        "batch_compute",
+        "tests/parallel-batch.spec.ts"
+      ],
+      "known_difference": "Fixed Source/partition/Finalize template; no arbitrary SQL DAG, Join or Broadcast execution. Global operators still use one final task."
+    },
+    {
+      "id": "sql.parallelism.default.batch",
+      "parse": "implemented",
+      "execute": "implemented",
+      "scope": "SET parallelism.default 2..32 drives bounded batch materialized DAG; chooses direct grouping keys or first Source column; SQL concurrency overrides native default, explicit native routing remains honored; core validates dependency cuts and typed input ports",
+      "tests": [
+        "automatic_batch",
+        "batch_dag::tests",
+        "batch_store::tests::sql_parallel_graph_v4_roundtrips_but_cannot_be_read_as_a_v3_graph",
+        "protocol::tests::sql_parallel_v10_keeps_single_kernel_base_and_wide_literal_contract",
+        "scripts/automatic_batch_acceptance.py",
+        "scripts/kafka_acceptance.py (LUME_KAFKA_AUTO=1)"
+      ],
+      "known_difference": "Only durable --batch-stages supports parallel execution, up to 32 tasks; actual simultaneous slots may be fewer. Scalar queries without partitionable columns, streaming parallelism, whole-plan parallelism, arbitrary/shared SQL DAGs, Broadcast and adaptive statistics-driven routing remain unsupported. v10 Worker/v4 batch journal/v5 terminal checkpoint explicitly distinguish job parallelism from the frozen single-kernel base. No complete Flink optimizer/configuration equivalence. Relational partition Hash Join uses v13/v6/CPF6 rather than the single-input v10 template."
+    },
+    {
+      "id": "query.join.bounded-local",
+      "parse": "implemented",
+      "validate": "implemented",
+      "plan": "implemented",
+      "execute": "verified",
+      "streaming_support": "separate Plan8/Worker24 incremental INNER/CROSS contract; see query.join.streaming-incremental",
+      "batch_support": "local, whole Worker and durable tree Stage DAG",
+      "scope": "INNER/LEFT/RIGHT/FULL/CROSS and comma joins, ON residual/non-equi predicates, qualified references/wildcards, bounded derived queries, duplicate/null semantics, private disk materialization, spill and skew loop, CPF6 terminal replay; v11 whole-Worker deployment, recursive paths/capabilities, real PID/Join metrics and source-free recovery",
+      "tests": [
+        "relational_plans",
+        "joins",
+        "relational::tests::orphan_collection_skips_live_and_redirected_workspaces",
+        "scripts/join_acceptance.py",
+        "scripts/flink_join_acceptance.py",
+        "web/lume-console/tests/join.spec.ts",
+        "scripts/worker_join_acceptance.py"
+      ],
+      "flink_differential": {
+        "status": "verified",
+        "version": "2.0.0",
+        "commit": "cc017da9ae12ea58d473d730a84d39440ef928a3",
+        "cases": 16,
+        "fixture": "compatibility/join-cases.json",
+        "report": "test-results/flink-join-acceptance.json"
+      },
+      "known_difference": "Bounded batch in local, one whole Worker or durable tree Stage DAG; no automatic broadcast selection, streaming outer/retract multi-input checkpoint, stage-internal checkpoints, unprojected input ORDER BY, full identifiers or complete expression nullable inference. No full SQL conformance claim. Flink REST is outside compatibility scope.",
+      "worker_flink_differential": {
+        "status": "verified",
+        "cases": 16,
+        "report": "test-results/flink-worker-join-acceptance.json"
+      },
+      "stage_differential": {
+        "status": "verified",
+        "cases": 16,
+        "report": "test-results/flink-relational-dag-acceptance.json"
+      },
+      "parallel_stage_differential": {
+        "status": "verified",
+        "cases": 16,
+        "parallelism": 4,
+        "report": "test-results/flink-parallel-join-acceptance.json"
+      },
+      "broadcast_differential": {
+        "status": "verified",
+        "cases": 25,
+        "parallelism": 4,
+        "report": "test-results/flink-broadcast-join-acceptance.json"
+      }
+    },
+    {
+      "id": "deployment.relational.worker-v11",
+      "parse": "implemented",
+      "execute": "verified",
+      "scope": "explicit full WirePlan v2, batch single-task whole Worker, positive capability selection and nested computed Source validation, owner/instance/lease admission, CPF6 terminal Descriptor/replay, Join resources and Finalize UI; native RPC only",
+      "tests": [
+        "protocol::tests::relational_v11_roundtrips_wide_literals_and_cannot_be_read_as_v1",
+        "protocol::tests::relational_wire_rejects_predicate_and_projection_type_mismatches",
+        "client::relational_tests::nested_paths_and_computed_capability_include_every_relational_leaf",
+        "worker::tests::automatic_config_is_checked_against_resolved_physical_boundedness",
+        "scripts/worker_join_acceptance.py",
+        "scripts/kafka_join_cases.py"
+      ],
+      "evidence": [
+        "test-results/worker-join-acceptance.json",
+        "test-results/flink-worker-join-acceptance.json",
+        "test-results/kafka-join-acceptance.json"
+      ],
+      "known_difference": "No cross-Worker or parallel Join, streaming Join/barrier, intermediate-stage recovery or relational durable Coordinator/SQL journal. Legacy stage/durable layouts reject before admission; full P0-P7 remains incomplete."
+    },
+    {
+      "id": "deployment.relational.dag-v12",
+      "parse": "implemented",
+      "execute": "verified",
+      "batch_support": "typed tree DAG on shared local filesystem, resource-bounded concurrent ready stages, SQL operator parallelism 1",
+      "scope": "separate Input/Kernel/Join/Finalize tasks across Workers, all-source initial cuts, immutable artifact/parent references, explicit v5 job journal, adoption/recomputation and same-Job reboot, CPF6 terminal replay",
+      "tests": [
+        "relational_stages",
+        "rel_store::tests",
+        "scripts/relational_batch_acceptance.py",
+        "scripts/kafka_join_cases.py",
+        "web/lume-console/tests/relational-batch.spec.ts"
+      ],
+      "evidence": [
+        "test-results/relational-batch-acceptance.json",
+        "test-results/flink-relational-dag-acceptance.json",
+        "test-results/kafka-relational-dag-acceptance.json"
+      ],
+      "known_difference": "v12 keeps single-task operators; partition Hash Join uses v13. No Broadcast, UNION/shared-subquery arbitrary DAG, streaming barriers, stage-internal checkpoints, relational SQL/control journal, artifact release/quotas or HA. Full P0-P7 remain incomplete."
+    },
+    {
+      "id": "runtime.relational.ready-queue",
+      "execute": "verified",
+      "scope": "bounded concurrent ready stages, immediate dependency unlock, one publishing Finalize, sibling cancellation and drained drivers, resource-admission wait reuses durable intent without graph retries",
+      "tests": [
+        "scripts/concurrent_relational_acceptance.py",
+        "web/lume-console/tests/concurrent-relational.spec.ts"
+      ],
+      "evidence": [
+        "test-results/concurrent-relational-acceptance.json",
+        "test-results/console-concurrent-relational.png"
+      ],
+      "known_difference": "At most 32 live private drivers; v12 SQL operator parallelism remains 1; v13 supports Hash Join partitions. Capacity is a ceiling and actual admission may wait at most 8 seconds. No Broadcast or global distributed final merge."
+    },
+    {
+      "id": "runtime.relational.partition-join.v13",
+      "parse": "implemented",
+      "execute": "verified",
+      "scope": "SQL parallelism 2..32; one Hash Exchange per side, partition-local full ON semantics, Gather and one global Final; original source cuts deduplicated; v2 artifacts and explicit v6 durable graph; per-result repair, adoption, same-Job reboot and CPF6 replay",
+      "tests": [
+        "relational_stages",
+        "rel_store::tests::partitioned_registry_v6_preserves_logical_parallelism_and_rejects_v5_relabel",
+        "protocol::tests::relational_v11_roundtrips_wide_literals_and_cannot_be_read_as_v1",
+        "scripts/parallel_join_acceptance.py",
+        "scripts/flink_join_acceptance.py (LUME_JOIN_PARALLEL=4)",
+        "scripts/kafka_acceptance.py (LUME_KAFKA_JOIN_PARALLEL=4)",
+        "web/lume-console/tests/parallel-join.spec.ts"
+      ],
+      "evidence": [
+        "test-results/parallel-join-acceptance.json",
+        "test-results/flink-parallel-join-acceptance.json",
+        "test-results/kafka-parallel-join-acceptance.json"
+      ],
+      "known_difference": "Direct same-type equi keys in conjunctions only; other Joins fall back to a single task. Entire Hash sets are verified per consumer and rebuilt on member damage. No Broadcast, parallel non-equi Join, arbitrary/shared DAG, parallel global final merge, streaming Join/barrier, intermediate checkpoints, relational SQL/control history, artifact release/quotas or HA. Historical Join runtime statistics can be missing after adoption/reboot."
+    },
+    {
+      "id": "runtime.relational.broadcast.v14",
+      "parse": "implemented",
+      "execute": "verified",
+      "scope": "Explicit native --batch-broadcast; left Round Robin, right ordinal Build, bounded Probe and globally OR-reduced right matches for INNER/LEFT/RIGHT/FULL/CROSS; 1..32 probes, non-equi/residuals/null/duplicate identity, v3 artifacts/v7 original layout journal and CPF6 public terminal replay",
+      "tests": [
+        "relational_stages",
+        "rel_store::tests::broadcast_layout_is_explicit_v7_and_old_journals_reject_even_null_overrides",
+        "scripts/broadcast_join_acceptance.py",
+        "scripts/flink_join_acceptance.py (LUME_JOIN_BROADCAST=1 LUME_JOIN_PARALLEL=4)",
+        "scripts/kafka_acceptance.py (LUME_KAFKA_JOIN_BROADCAST=1 LUME_KAFKA_JOIN_PARALLEL=4)",
+        "web/lume-console/tests/broadcast-join.spec.ts"
+      ],
+      "evidence": [
+        "test-results/broadcast-join-acceptance.json",
+        "test-results/broadcast-join-legacy-reader.json",
+        "test-results/flink-broadcast-join-acceptance.json",
+        "test-results/kafka-broadcast-join-acceptance.json"
+      ],
+      "known_difference": "Explicit right-side broadcasting through shared materialization, not cost/statistics-driven choice, a remote broadcast service or Flink hint execution. No arbitrary/shared SQL DAG, distributed final merge, streaming Join/barrier, intermediate checkpoints, relational SQL/control history, artifact quotas/release or HA. Historical runtime statistics remain incomplete."
+    },
+    {
+      "id": "query.union.batch",
+      "parse": "verified",
+      "validate": "verified",
+      "plan": "verified",
+      "execute": "verified",
+      "streaming_support": "See query.union.streaming for stateless UNION ALL; UNION DISTINCT remains unsupported",
+      "batch_support": "verified",
+      "reference_commit": "cc017da9ae12ea58d473d730a84d39440ef928a3",
+      "tests": [
+        "compatibility/union-cases.json",
+        "scripts/flink_union_acceptance.py",
+        "scripts/union_acceptance.py",
+        "scripts/kafka_union_cases.py"
+      ],
+      "known_difference": "Bounded tree only; untyped NULL across query branches requires explicit CAST; no shared scan, streaming UNION DISTINCT, INTERSECT or EXCEPT."
+    },
+    {
+      "id": "runtime.relational.union.v15",
+      "execute": "verified",
+      "tests": [
+        "relational_plans::union_plan_v3_preserves_i128_and_rejects_legacy_relabeling",
+        "protocol::tests::union_v15_roundtrips_wide_literals_and_v11_cannot_decode_v3",
+        "relational_stages::union_profile4_fingerprint_separates_hash_and_broadcast_layouts",
+        "scripts/union_acceptance.py"
+      ],
+      "scope": "WirePlan v3, profile/artifact 4, RelCut v2, journal v8, CPF7; original layout and input cuts, one Final; old formats preserved."
+    },
+    {
+      "id": "query.with.batch",
+      "parse": "verified",
+      "validate": "verified",
+      "plan": "verified",
+      "execute": "verified",
+      "batch_support": "verified",
+      "streaming_support": "unsupported",
+      "reference_commit": "cc017da9ae12ea58d473d730a84d39440ef928a3",
+      "tests": [
+        "compatibility/cte-cases.json",
+        "scripts/flink_cte_acceptance.py",
+        "scripts/cte_acceptance.py",
+        "scripts/kafka_cte_cases.py",
+        "cte::cte_fixed_reference_cases_validate_and_resolve_without_wire_extensions",
+        "cte::cte_lexical_capture_and_same_name_predecessors_keep_their_original_bindings",
+        "cte::cte_does_not_mutate_catalog_or_leak_into_following_statements",
+        "cte::cte_expansion_depth_and_exponential_references_fail_without_execution"
+      ],
+      "known_difference": "Bounded tree/DAG; shared references use v16, single-use bindings retain existing formats. No streaming CTE; inherited identifier/window/subquery limits remain; unused definitions require current batch planning."
+    },
+    {
+      "id": "query.with.shared.batch",
+      "parse": "verified",
+      "validate": "verified",
+      "plan": "verified",
+      "execute": "verified",
+      "batch_support": "verified",
+      "streaming_support": "unsupported",
+      "reference_commit": "cc017da9ae12ea58d473d730a84d39440ef928a3",
+      "tests": [
+        "compatibility/shared-cte-cases.json",
+        "scripts/flink_shared_cte_acceptance.py",
+        "scripts/shared_cte_acceptance.py",
+        "scripts/kafka_shared_cte_cases.py",
+        "shared::shared_producer_runs_once_with_disjoint_demands_and_zero_column_cardinality",
+        "shared::shared_stage_fanout_keeps_one_frozen_source_in_both_layouts_and_cpf8_replays"
+      ],
+      "known_difference": "Lexical binding reuse only; shared filesystem across Workers, no arbitrary CSE, streaming reuse, cache quotas or stage-internal checkpoint."
+    },
+    {
+      "id": "runtime.relational.shared.v16",
+      "execute": "verified",
+      "tests": [
+        "shared::shared_wire_registry_preserves_wide_literals_and_rejects_cycles_missing_or_unused_defs",
+        "shared::repeated_parent_ports_are_real_dag_edges_and_conflicting_producers_are_rejected",
+        "protocol::tests::shared_v16_keeps_registry_and_legacy_v15_rejects_its_plan",
+        "rel_store::tests::shared_journal_v9_rejects_valid_checksum_old_relabels",
+        "scripts/shared_cte_acceptance.py"
+      ],
+      "scope": "Plan4, profile/artifact5, RelCut3, journal9, CPF8; one physical source cut, multiple consumers, original layout/budgets and exactly-once Final publication."
+    },
+    {
+      "id": "expression.sum-int.sql-lowering",
+      "parse": "verified",
+      "execute": "verified",
+      "tests": [
+        "shared::sum_int_sql_lowering_wraps_preserves_nulls_and_keeps_legacy_wide_kernels_readable",
+        "compatibility/shared-cte-cases.json"
+      ],
+      "scope": "New SQL SUM(INT) returns INT with signed32 wrapping and NULL preservation using existing decimal/integer operators. Frozen unlowered legacy wide SUM retains its interpretation; not all integer overflow rules."
+    },
+    {
+      "id": "query.join.using-natural.batch",
+      "parse": "verified",
+      "validate": "verified",
+      "plan": "verified",
+      "execute": "verified",
+      "batch_support": "verified",
+      "streaming_support": "INNER/CROSS-scope USING/NATURAL via Plan8; streaming outer remains unsupported",
+      "reference_commit": "cc017da9ae12ea58d473d730a84d39440ef928a3",
+      "tests": [
+        "compatibility/using-join-cases.json",
+        "scripts/flink_using_join_acceptance.py",
+        "scripts/using_join_acceptance.py",
+        "scripts/kafka_join_cases.py (using=True)",
+        "using_join::outer_coalesced_key_and_qualified_originals_keep_distinct_types_and_nulls",
+        "using_join::clause_namespaces_and_nested_expansion_keep_flink_two_point_zero_behavior",
+        "using_join::using_stages_preserve_ports_multiplicity_and_recover_without_private_tables"
+      ],
+      "known_difference": "Bounded outer and incremental streaming inner contracts are separate; inherited type/identifier, ORDER BY and shared-filesystem restrictions remain."
+    },
+    {
+      "id": "native.sql.session.lifecycle",
+      "execute": "verified",
+      "scope": "Explicit close, optional persisted idle lease, monotonic activity, open/closed views, Catalog release, receipt-protected bounded tombstones, CLI/Console and independent admitted jobs. Native API, outside Flink REST compatibility.",
+      "tests": [
+        "sql_session_lifecycle::close_releases_catalog_but_keeps_partial_receipt_and_queued_job",
+        "sql_session_lifecycle::idle_deadline_uses_new_admissions_and_is_not_extended_by_reads_or_replay",
+        "sql_session_lifecycle::active_capacity_is_reclaimed_and_only_unreferenced_closures_are_evicted",
+        "sql_session_lifecycle::simultaneous_close_and_submit_linearize_without_cancelling_accepted_work",
+        "durable_store::tests::closed_sql_catalogs_stay_removed_while_jobs_receipts_and_keys_survive_reopen",
+        "sql_wire::lifecycle_tests::v1_migrates_without_an_invented_expiry_and_v2_rejects_relabels_or_inconsistent_lifetimes",
+        "scripts/sql_session_acceptance.py",
+        "scripts/sql_session_browser.py",
+        "scripts/kafka_coordinator_cases.py (close_sessions=True)"
+      ],
+      "known_difference": "SQL registry v2 is durable only in existing --durable-jobs whole/v3 layouts. TTL is disabled by default and captured per new session; v1 sessions migrate without invented expiry. Unreferenced closed facts are bounded/evictable, while receipt-referenced identities are retained. Long-term receipt/job archival, other-layout durability and HA remain incomplete."
+    },
+    {
+      "id": "query.distinct.parallel-root",
+      "parse": "implemented",
+      "execute": "implemented",
+      "scope": "Bounded batch root DISTINCT or UNION DISTINCT, 2..32 whole projected-row partitions in durable relational Stage DAG; one global Finalize for ORDER/LIMIT/commit; v17/profile6/artifact6/journal10; unchanged full Plan2/3/4 and CPF6/7/8.",
+      "tests": [
+        "parallel_distinct::private_reducers_spill_before_global_order_limit_and_keep_the_logical_checkpoint",
+        "parallel_distinct::window_aggregation_runs_before_whole_row_partitioning",
+        "parallel_distinct::checksummed_but_misrouted_distinct_members_are_rejected",
+        "parallel_distinct::partition_distinct_all_supported_cases_preserve_results_and_terminal_replay",
+        "scripts/parallel_distinct_acceptance.py",
+        "scripts/flink_parallel_distinct_acceptance.py",
+        "web/lume-console/tests/parallel-distinct.spec.ts",
+        "LUME_KAFKA_PARALLEL_DISTINCT=1 scripts/kafka_acceptance.py"
+      ],
+      "known_difference": "40 Flink2.0.0 execution matches and one explicit known reference planner failure per tested layout; no full conformance claim. Nested DISTINCT and upstream aggregate/window kernels retain their existing placement. No streaming multi-input DISTINCT, distributed final merge, stage-internal checkpoint, disk quota/GC or cross-machine shuffle. Public sort progress describes Finalize, not private reducers."
+    },
+    {
+      "id": "sql.explain.deployment-layout",
+      "parse": "implemented",
+      "execute": "implemented",
+      "scope": "Read-only runtime port for native API, SQL EXPLAIN, local/remote CLI and Console; immutable logical/physical diagnostics, cached capability validation, task/Stage topology, schema/ports/distribution/partitions, static time/state requirements. Conditional SQL registry3 retains new receipts without changing worker/checkpoint contracts.",
+      "tests": [
+        "explain::single_kernel_explanation_does_not_change_the_query_or_open_a_missing_input",
+        "explain::pipeline_and_batch_diagnostics_preserve_schema_ports_partitions_and_logical_membership",
+        "explain::invalid_diagnostic_graphs_and_capability_mismatches_fail_without_execution",
+        "explain_wire::tests::typed_explanation_roundtrips_all_composite_plan_versions_and_rejects_invalid_graphs",
+        "sql_wire::lifecycle_tests::v3_freezes_explanation_receipts_and_rejects_checksum_valid_v2_relabels",
+        "scripts/explain_acceptance.py",
+        "web/lume-console/tests/explain.spec.ts"
+      ],
+      "known_difference": "Native diagnostic contract only; no Flink optimizer text or REST compatibility. Inputs are not opened or pinned, slots are not reserved, cached Worker capabilities can change before submission. Complete relational traits/statistics/cost/state-retention inference remains unfinished. Historical receipts preserve their original logical-only graph."
+    },
+    {
+      "id": "runtime.checkpoint.manual-disposal",
+      "execute": "implemented",
+      "scope": "Explicit disposal of non-latest Savepoint/Stop under local or v18 live-writer maintenance, or offline OS writer lease. Bounded application port, immutable intent/receipt, reference-safe state/Kafka journal cleanup, native API/CLI and global Console retry ticket. No Flink REST compatibility.",
+      "tests": [
+        "checkpoint_lifecycle::tests::disposal_admission_is_bounded_and_errors_return_the_background_capacity",
+        "crates/lume-engine/tests/disposal.rs",
+        "scripts/disposal_acceptance.py (LUME_DISPOSAL_FAULTS=1)",
+        "scripts/disposal_browser.py",
+        "web/lume-console/tests/disposal.spec.ts",
+        "scripts/kafka_acceptance.py (LUME_KAFKA_DISPOSAL=1)"
+      ],
+      "known_difference": "Latest decision, periodic checkpoints and Final cannot be explicitly disposed. Shared local filesystem and cooperating engine-owned namespace; no cross-machine HA fencing or arbitrary history branching. Max 32 inflight/application, 4096 intents/lineage, 2 MiB/maintenance file. Completed facts remain readable without writer ownership; pending/new mutations require it. Only same-key maintenance pending files are cleaned, file Sink staging cleanup uses a separate provenance-owned protocol; legacy unowned files are retained. Lineage retirement, quotas, metadata archival and object-store GC remain incomplete."
+    },
+    {
+      "id": "runtime.sink.filesystem.staging",
+      "execute": "implemented",
+      "scope": "JSON/CSV/Parquet in lease-owned local, whole Worker and v3 recoverable lineages. One immutable ownership record and private hidden staging directory per lineage; pre-epoch reference-safe cleanup; durable prepare directory entries, output publication and staging unlink; unchanged prepared/checkpoint/execution schemas.",
+      "tests": [
+        "crates/lume-engine/tests/file_staging.rs",
+        "scripts/file_staging_acceptance.py",
+        "scripts/recovery_acceptance.py",
+        "scripts/retention_acceptance.py",
+        "scripts/pipeline_acceptance.py",
+        "scripts/barrier_acceptance.py",
+        "scripts/disposal_acceptance.py"
+      ],
+      "known_difference": "Requires upgraded execution writer, cooperating engine-owned staging namespace and shared local filesystem. Legacy unowned root pending files, executions without recovery contexts, metadata scratch archival, whole-lineage retirement, quotas and object-store GC remain incomplete. v2 uninitialized inputs do not run startup collection. No Flink REST compatibility."
+    },
+    {
+      "id": "query.window.cumulate",
+      "parse": "implemented",
+      "validate": "implemented",
+      "plan": "implemented",
+      "execute": "verified",
+      "streaming_support": "event-time TIMESTAMP(0..3) with actual WATERMARK; flat whole/v3 and durable variants",
+      "batch_support": "bounded TIMESTAMP(0..3); local/whole/blocking/P4/shared relational kernels",
+      "scope": "raw TVF and cumulative aggregate with integer step/size, positive/negative offset, positional/direct/wrapped/named calls; lazy fanout, disk state, restore, physical rows and explicit Plan v5/optional Worker v19 admission",
+      "tests": [
+        "window::tests",
+        "cumulate::cumulative_window_aggregation_matches_in_memory_disk_streaming_and_batch",
+        "cumulate::raw_tvf_forwards_late_assignments_while_aggregation_drops_only_closed_endpoints",
+        "scripts/flink_cumulate_acceptance.py",
+        "scripts/cumulate_acceptance.py",
+        "scripts/kafka_cumulate_cases.py",
+        "web/lume-console/tests/cumulate.spec.ts"
+      ],
+      "known_difference": "36 fixed Flink cases produce 404 checks across seven layouts: 392 direct oracle checks and 12 separately registered named-argument planner failures checked against executed equivalent positional queries. Max 10000 assignments per input. No TIMESTAMP_LTZ/proctime/submillisecond time representation or standalone interval values, general streaming derived table arguments/aliases, v2 pipeline, SESSION or full SQL conformance."
+    },
+    {
+      "id": "query.aggregate.integer-avg",
+      "parse": "implemented",
+      "validate": "implemented",
+      "plan": "implemented",
+      "execute": "verified",
+      "scope": "new SQL AVG(INT/BIGINT), including DISTINCT, lowered to existing exact decimal SUM/COUNT/modulo/cast operations; signed 64-bit sum wrapping and division toward zero; deduplicated accumulator expressions",
+      "tests": [
+        "integer_avg::integer_avg_uses_exact_wrapped_sum_and_truncation_for_int_bigint_distinct_and_nulls",
+        "integer_avg::frozen_unlowered_integer_avg_retains_its_original_double_interpretation",
+        "scripts/flink_cumulate_acceptance.py",
+        "scripts/cumulate_acceptance.py"
+      ],
+      "known_difference": "Historical unlowered AVG plans keep their frozen DOUBLE interpretation. Actual pre-CUMULATE Worker executes new lowered integer AVG and old AVG Stop restores with its original type. No full overload/nullability/all-arithmetic conformance claim."
+    },
+    {
+      "id": "sql.interval.day-time-consumers",
+      "parse": "implemented",
+      "validate": "verified",
+      "plan": "verified",
+      "execute": "verified",
+      "streaming_support": "TUMBLE/HOP/CUMULATE arguments and own-column WATERMARK subtraction",
+      "batch_support": "same normalized millisecond window arguments; unchanged existing stage layouts",
+      "scope": "DAY/HOUR/MINUTE/SECOND and plurals; six compound qualifiers; exact fractional-second truncation, leading/fractional precision, external/internal signs, range and delimiter validation, INTERVAL-position diagnostics; no execution protocol changes",
+      "tests": [
+        "intervals::fractional_seconds_and_compound_fields_normalize_exactly_to_milliseconds",
+        "intervals::signed_offsets_combine_external_and_literal_signs_after_truncation",
+        "intervals::qualifier_precision_and_component_ranges_are_validated_before_execution",
+        "intervals::watermark_and_named_window_parameters_share_the_interval_frontend",
+        "intervals::native_millisecond_extension_keeps_its_integer_range_and_errors_point_to_the_literal",
+        "scripts/flink_interval_acceptance.py",
+        "scripts/interval_acceptance.py",
+        "scripts/interval_browser.py"
+      ],
+      "known_difference": "72 fixed Flink cases yield 864 direct mode/layout checks. TVF qualifier evaluation differs from standalone INTERVAL type precision validation; no scalar INTERVAL values, year/month/quarter/week, generic time arithmetic, timezone/LTZ or submillisecond timestamps. MILLISECOND remains a native extension. Actual pre-interval Workers and CLI consume the unchanged normalized plans/checkpoints."
+    },
+    {
+      "id": "runtime.input-gate",
+      "execute": "verified",
+      "scope": "framework-free bounded multi-channel Ready/data/batch/idle/EOF/Barrier state machine; integrated into existing single-input v3 receiver with actual Arrow row/cursor accounting and exact snapshot-command gating; supports a restored durable epoch floor and predeclared global round identity, without changing legacy v3 wire frames",
+      "tests": [
+        "input_gate::all_three_input_interleavings_preserve_one_cut_and_wait_for_all_eof",
+        "input_gate::all_idle_flushes_the_maximum_and_a_resuming_lagging_channel_catches_up_before_blocking_progress",
+        "input_gate::an_unaligned_last_active_input_does_not_flush_a_former_idle_input_on_becoming_idle",
+        "barrier::tests::wrong_snapshot_completion_cannot_ack_or_release_the_held_source",
+        "scripts/input_gate_acceptance.py",
+        "scripts/flink_input_gate_acceptance.py",
+        "web/lume-console/tests/input-gate.spec.ts",
+        "input_gate::declared_global_round_resumes_the_decided_floor_and_rejects_first_source_mismatches",
+        "input_gate::global_round_can_be_declared_during_a_fragment_but_never_splits_that_batch",
+        "stream_network_plan::an_external_epoch_must_equal_the_next_durable_decision_before_any_manifest_is_written"
+      ],
+      "known_difference": "Core supports 1..4096 channel identities; legacy v3 remains single-Source. v21 integrates the gate with up to 64 Source tasks and a declared global durable epoch (runtime.streaming.multi-source-graph). 540 FIFO interleavings and 36 Flink valve traces remain separate evidence from real network tests. Multiple stateful Compute tasks and abort/subsumption remain pending."
+    },
+    {
+      "id": "query.union.streaming",
+      "parse": "implemented",
+      "validate": "verified",
+      "plan": "verified",
+      "execute": "verified",
+      "streaming_support": "local/whole Worker20, v21 multi-Source pipeline; Worker22 for root event-time windows; stateless WITH expansion; parallelism 1",
+      "batch_support": "existing bounded relation layouts remain separate",
+      "scope": "stateless UNION ALL/derived append branches with projection/filter and common types, root aggregates, per-reader initial/cut/EOF vector, periodic/savepoint/Stop/Final recovery, Plan6/CPF9 and Worker20",
+      "tests": [
+        "stream_union::stateless_streaming_inputs_align_types_filter_and_preserve_zero_column_cardinality",
+        "stream_union::stream_plan_has_an_explicit_version_and_legacy_batch_envelopes_reject_relabels",
+        "stream_union::stopped_streaming_union_retains_each_raw_position_and_mapping_cursor_in_both_state_backends",
+        "stream_union::an_ended_source_is_not_reopened_and_the_other_source_continues_after_restore",
+        "stream_union::cpf9_keeps_an_ended_source_in_owned_sink_staging_during_orphan_collection",
+        "scripts/stream_union_acceptance.py",
+        "scripts/flink_stream_union_acceptance.py",
+        "scripts/kafka_stream_union_cases.py",
+        "web/lume-console/tests/stream-union.spec.ts"
+      ],
+      "known_difference": "161 fixed Flink mode/layout checks across local, whole, durable whole, pipeline and durable pipeline. Up to 64 source readers/tasks, with one stateful Compute in the network layout. No stateful private branches, stream DISTINCT/ORDER/Join or shared stream producer; root event-time windows and stateless CTE are verified in query.window.relational-time. Materialized results compared; intermediate RowKind sequence equivalence and full P0-P7 remain unproven."
+    },
+    {
+      "id": "runtime.streaming.multi-source-graph",
+      "plan": "verified",
+      "execute": "verified",
+      "scope": "v21 per-edge raw Source schemas, explicit all-Ready initialization and zero durable cut; one receiver owns global checkpoint epochs, full marker matching, fragmented batch accounting and aligned CPF9; graph deployment/retirement, explicit and durable recovery with journal v3 and typed task identities",
+      "network_deployment": true,
+      "tests": [
+        "stream_network_plan::network_sources_keep_raw_schema_and_computed_columns_while_compute_owns_branch_kernels",
+        "stream_network_plan::an_external_epoch_must_equal_the_next_durable_decision_before_any_manifest_is_written",
+        "scripts/multi_source_acceptance.py",
+        "multi_source::tests::source_global_rounds_are_fenced_and_queue_the_ack_race_idempotently",
+        "multi_source::tests::source_initialization_selection_and_global_marker_have_exact_identity",
+        "durable_store::tests::v3_multi_task_journal_preserves_graph_and_restart_placements",
+        "durable_store::tests::multi_task_journal_rejects_rehashed_downgrade_and_invalid_graph_facts",
+        "scripts/multi_source_network_acceptance.py",
+        "scripts/network_checkpoint_compatibility.py",
+        "durable_store::tests::multi_task_terminal_reconciliation_keeps_the_legacy_compute_placement",
+        "scripts/network_control_recovery.py"
+      ],
+      "known_difference": "16 real-process scenarios, two terminal Stop/Cancel recovery scenarios and 13 malformed deployments, actual historical CPF9 readers and network interchange, Source/Compute/Coordinator SIGKILL, lost replies, EOF and byte backpressure; Kafka and browser evidence recorded separately. Plan6/CPF9/Worker20/v2/v3 formats unchanged. Worker22 adds root event-time windows over the same v21 transport. One Compute, shared local storage; no streaming Join/stateful private branches, multi-Compute state participants, Hash/Broadcast, HA or abort/subsumption. Full P0-P7 incomplete."
+    },
+    {
+      "id": "query.window.relational-time",
+      "parse": "verified",
+      "validate": "verified",
+      "plan": "verified",
+      "execute": "verified",
+      "streaming_support": "stateless WITH/projection/filter/UNION ALL time attributes; root TUMBLE/HOP/CUMULATE on local, whole, network and durable layouts",
+      "batch_support": "local/whole and Worker23 blocking DAGs, including shared batch CTE; terminal CPF11 replay",
+      "scope": "positional time traits, explicit materialization, fixed Flink 2.0 first-input UNION typing, minimum Source watermarks, root window state, Plan7/Worker22 with unchanged v21 frames and CPF10/11",
+      "tests": [
+        "relational_time::time_attributes_forward_by_position_and_materialize_in_explicit_expressions",
+        "relational_time::relational_windows_have_a_strict_plan_and_source_compute_ownership",
+        "relational_time::a_window_adapter_cannot_persist_a_watermark_beyond_the_source_vector",
+        "scripts/relational_time_acceptance.py",
+        "scripts/flink_relational_time_acceptance.py",
+        "scripts/kafka_relational_time_cases.py",
+        "web/lume-console/tests/relational-time.spec.ts"
+      ],
+      "known_difference": "119 fixed Flink checks across five layouts, 16 process scenarios, seven forged-cut rejections, four Kafka scenarios and real Console. Millisecond TIMESTAMP without LTZ. No window-time chaining, shared stream producers, stateful private branches, streaming joins, distributed batch window root profile, configured input idleness, multi-Compute state or HA. Full P0-P7 remains incomplete."
+    },
+    {
+      "id": "runtime.batch.relational-windows",
+      "parse": "verified",
+      "validate": "verified",
+      "plan": "verified",
+      "execute": "verified",
+      "scope": "bounded relational root TUMBLE/HOP/CUMULATE on blocking DAGs, Join/shared CTE inputs, raw row ports, one window kernel and optional parallel whole-row DISTINCT; fixed-input recomputation, artifact adoption and final reconciliation",
+      "streaming_support": "separate existing Worker22/v21 multi-Source profile",
+      "batch_support": "Worker23/profile7, artifact7/journal11, Plan7/CPF11; parallelism 1..32; Hash or explicit Broadcast Join policy",
+      "tests": [
+        "relational_stages::relational_window_stages_keep_raw_ports_and_replay_final_without_inputs",
+        "relational_stages::relational_window_graph_rejects_invalid_virtual_fields_and_time_indexes",
+        "rel_store::tests::window_journal_v11_rejects_relabels_and_reopens_shared_distinct_policy",
+        "scripts/batch_relational_time_acceptance.py",
+        "scripts/flink_batch_relational_time_acceptance.py",
+        "scripts/kafka_batch_relational_time_cases.py",
+        "scripts/batch_relational_time_browser.py",
+        "web/lume-console/tests/batch-relational-time.spec.ts"
+      ],
+      "known_difference": "69 fixed Flink checks in three real layouts, 12 process scenarios and 8 rejected deployments. Window state remains in one kernel; parallel DISTINCT reducers and partitioned preceding Joins do not imply sharded windows. GROUP BY window_start/window_end and millisecond TIMESTAMP restrictions remain. No streaming Join/shared producer/multiple state participants, HA, cross-machine storage or full P0-P7."
+    },
+    {
+      "id": "query.join.streaming-incremental",
+      "parse": "verified",
+      "validate": "verified",
+      "plan": "verified",
+      "execute": "verified",
+      "streaming_support": "append INNER/CROSS, equi/residual/non-equi, USING/NATURAL inner, nested CTE/derived/UNION; local/whole/v21 network/durable, one Compute",
+      "batch_support": "existing bounded relation execution; same finite multisets in reference cases",
+      "scope": "framework-free JoinFlow, raw tagged Sources, paged keyed state, full derived-batch cuts, Plan8/Worker24/CPF12 and immutable state1; repeated keys retain multiplicity; Source counts and derived cursor are distinct",
+      "tests": [
+        "stream_join::incremental_inner_cross_and_nested_joins_match_bounded_batch_relations",
+        "stream_join::incremental_join_has_a_separate_wire_profile",
+        "stream_join::stop_restore_keeps_both_sides_and_original_offsets_in_each_state_backend",
+        "stream_join::join_result_labels_empty_count_and_signed_zero_match_sql_semantics",
+        "stream_join::a_requested_stop_drains_all_derived_matches_before_advancing_the_cut",
+        "stream_join::rehashed_join_state_cannot_replace_a_typed_payload_with_a_silent_null",
+        "scripts/stream_join_acceptance.py",
+        "scripts/flink_stream_join_acceptance.py",
+        "scripts/kafka_stream_join_cases.py",
+        "web/lume-console/tests/stream-join.spec.ts"
+      ],
+      "known_difference": "147 fixed Flink checks across five layouts. 15 process scenarios, 11 malformed cuts, 40000-pair disk-state test, actual Source/Compute/Coordinator SIGKILL and terminal reconciliation; Kafka exact multiplicities and Console recorded separately. No retract/update input, streaming outer/Interval/Temporal Join, TTL, shared streaming producers, parallel Join state, HA or cross-machine storage. Finite DOUBLE only; complete numeric/SQL semantics and full P0-P7 incomplete."
+    },
+    {
+      "id": "runtime.join.retractable-kernel",
+      "execute": "component_verified",
+      "scope": "paged INNER/LEFT/RIGHT/FULL/CROSS component with Insert/Delete/UpdateBefore/UpdateAfter input, exact association counts, NULL extension transitions and cross-backend immutable snapshots",
+      "streaming_support": "component only; outer SQL/Plan/Worker/CPF integration remains pending",
+      "tests": [
+        "retract_join",
+        "scripts/retract_join_kernel_acceptance.py"
+      ],
+      "evidence": [
+        "test-results/retract-join-kernel-acceptance.json",
+        "test-results/retract-join-kernel-summary.json"
+      ],
+      "known_difference": "No SQL exposure, task-wide consistent cut, root retraction aggregation, TTL, distributed state or Kafka/Console outer-Join acceptance yet. Component snapshot version1 is separate from Plan8/CPF12."
+    },
+    {
+      "id": "runtime.aggregate.retractable-kernel",
+      "execute": "component_verified",
+      "scope": "COUNT/SUM/AVG/MIN/MAX with DISTINCT, WHERE/GROUP BY/HAVING, complete row and value multiplicities, bounded rescan, checked cached outputs and cross-backend snapshots",
+      "streaming_support": "component with Insert/Delete/UpdateBefore/UpdateAfter; task-wide RowOp and outer SQL integration pending",
+      "tests": [
+        "retract_aggregate",
+        "scripts/retract_aggregate_acceptance.py",
+        "scripts/retract_aggregate_sql_acceptance.py"
+      ],
+      "evidence": [
+        "test-results/retract-aggregate-acceptance.json",
+        "test-results/retract-aggregate-summary.json"
+      ],
+      "known_difference": "Component snapshots are separate from CPF. No task-wide Source/Join/aggregate/Sink cut, outer SQL admission, window retractions, state sharding or Kafka/Console acceptance. Double cancellation/rounding and Decimal overflow conformance remain incomplete.",
+      "snapshot_evolution": "v2 exact full-row identity; verified v1 import, working-state migration and immutable v1 retention; group/value SQL equality keys unchanged"
+    },
+    {
+      "id": "runtime.relation.change-graph",
+      "execute": "component_verified",
+      "scope": "framework-free postorder relation graph, typed Source change ports and per-port sequence/EOF, bounded Map/UNION/inner+outer Join/private aggregate execution; one source ledger/operator snapshot with edge and live-state audits",
+      "streaming_support": "component executor only; new task/Arrow RowOp/Plan/Worker/CPF and outer SQL admission pending",
+      "tests": [
+        "change_graph",
+        "scripts/change_graph_acceptance.py",
+        "scripts/change_graph_migration_acceptance.py",
+        "scripts/change_graph_regressions.py"
+      ],
+      "evidence": [
+        "test-results/change-graph-acceptance.json",
+        "test-results/change-graph-migration-acceptance.json",
+        "test-results/change-graph-summary.json"
+      ],
+      "known_difference": "Tree graph, no shared producer fanout or Upsert normalization; no production task/Sink consistent cut or outer SQL submission yet. Component sequences are not Kafka/file offsets. Aggregate snapshot v1 migrates to v2 full-row representation keys; legacy immutable files retained."
+    },
+    {
+      "id": "runtime.relation.local-change-task",
+      "execute": "local_task_verified",
+      "scope": "actual append filesystem/datagen/VALUES Sources, one Source/graph/Sink decision, native lossless typed RowOp logs, initial zero cut, exclusive latest-only recovery and idempotent publication",
+      "streaming_support": "local Rust task API with outer Join and grouped aggregate; public SQL/Worker/Arrow/Kafka integration pending",
+      "tests": [
+        "change_task",
+        "scripts/change_task_acceptance.py",
+        "scripts/change_task_regressions.py"
+      ],
+      "evidence": [
+        "test-results/change-task-acceptance.json",
+        "test-results/change-task-regressions.json",
+        "test-results/change-task-summary.json"
+      ],
+      "known_difference": "Native local_change_task decision v1, not CPF13. Append Source only, parallelism1, no public SQL submission or Console capability. All decisions/state retained; long-running retention, Kafka task binding, RowOp transport and distributed state remain pending."
+    },
+    {
+      "id": "sql.relation.changing-tree",
+      "parse": "implemented",
+      "validate": "local_whole_worker_and_durable_verified",
+      "plan": "Plan9",
+      "execute": "local_whole_worker_and_durable_verified",
+      "scope": "streaming LEFT/RIGHT/FULL with INNER/CROSS, filters/projections, UNION ALL, independent CTE branches and private/root retracting aggregates; one real Source/graph/native log cut",
+      "streaming_support": "local, Worker25 whole-plan and Worker26 durable whole-plan SQL, CLI, native HTTP and Console; SELECT/print/blackhole with append filesystem/datagen/VALUES",
+      "flink_2_0_differential": "14 queries: 28 stream/batch checks in local and whole Worker layouts, plus 14 streaming checks under durable Coordinator",
+      "checkpoint_profile": "sql_change_task/version2 with bound SQL and Plan9; standalone native profile version1 remains byte-shaped and historical-reader tested",
+      "tests": [
+        "change_sql",
+        "application_service",
+        "scripts/flink_change_sql_acceptance.py",
+        "scripts/change_sql_acceptance.py",
+        "scripts/change_sql_process_acceptance.py",
+        "scripts/change_sql_legacy_acceptance.py",
+        "scripts/change_sql_browser.py",
+        "scripts/change_sql_cli_acceptance.py",
+        "scripts/worker_changes_acceptance.py",
+        "scripts/worker_changes_regressions.py",
+        "scripts/worker_changes_summary.py",
+        "scripts/durable_changes_acceptance.py",
+        "scripts/durable_changes_regressions.py",
+        "scripts/durable_changes_cli_acceptance.py",
+        "scripts/durable_changes_summary.py"
+      ],
+      "evidence": [
+        "test-results/change-sql-flink-acceptance.json",
+        "test-results/change-sql-acceptance.json",
+        "test-results/change-sql-process-acceptance.json",
+        "test-results/change-sql-legacy-acceptance.json",
+        "test-results/change-sql-browser-acceptance.json",
+        "test-results/change-sql-summary.json",
+        "test-results/worker-changes-acceptance.json",
+        "test-results/worker-changes-browser-acceptance.json",
+        "test-results/worker-changes-summary.json",
+        "test-results/durable-changes-acceptance.json",
+        "test-results/durable-changes-browser-acceptance.json",
+        "test-results/durable-changes-summary.json"
+      ],
+      "known_difference": "One local or whole Worker Task. Pipeline and batch-stage admission reject Plan9. Durable Coordinator uses Worker26 and native v4 job/SQL journals; v1-v3 journals preserve their original meaning. Kafka, external change Sinks, RowOp network transport, windows, shared producers, Upsert, state sharding and retention/reclamation remain pending; all native decisions retained. Not a Flink REST compatibility layer.",
+      "durable_journal": "job v4 and SQL registry v4; Worker26 lifecycle options; native SQL snapshot remains version2"
+    },
+    {
+      "id": "runtime.relation.worker-change-stages",
+      "execute": "local_process_verified",
+      "scope": "explicit --change-stages, canonical raw Source tasks and separate stateful Compute stages, direct Arrow21 and RowOp28 transport; one instance per Stage",
+      "streaming_support": "Plan9 append filesystem/datagen/VALUES with supported retracting relation programs; native SQL/Job/Operation API and Console",
+      "checkpoint_profile": "sql_change_stages/version1, program2, release-receipt1; distinct from sql_change_task/version2",
+      "worker_protocol": 29,
+      "compatibility_scope": "Flink SQL only; management and task protocols native",
+      "storage": "shared local filesystem with per-lineage and per-task writer leases",
+      "recovery": "global Savepoint/Stop and latest-only explicit whole-graph restore; Final reconciliation deploys no tasks",
+      "tests": [
+        "stage_compute_tests",
+        "scripts/worker_stages_smoke.py",
+        "scripts/worker_stages_acceptance.py",
+        "scripts/worker_stages_faults.py",
+        "scripts/worker_stages_guards.py",
+        "web/lume-console/tests/worker-stages.spec.ts",
+        "scripts/worker_stages_flink.py",
+        "scripts/worker_stages_regressions.py"
+      ],
+      "evidence": [
+        "test-results/worker-stages-acceptance.json",
+        "test-results/worker-stages-faults.json",
+        "test-results/worker-stages-guards.json",
+        "test-results/worker-stages-browser-acceptance.json",
+        "test-results/worker-stages-summary.json"
+      ],
+      "known_difference": "No durable Coordinator deployment/control journal or automatic restart in this layout; no shared stream producer, Upsert, state partitioning/rescale, Hash/Broadcast, windows, Kafka or external change Sink. All decisions retained. Existing batch layouts unchanged. Full SQL and P0-P7 incomplete.",
+      "flink_2_0_differential": "20 observed input cuts in both streaming and batch: 40 materialized-result, type, name and nullability checks; no full SQL claim"
+    },
+    {
+      "id": "runtime.relation.durable-change-stages",
+      "execute": "local_process_verified",
+      "scope": "optional --change-stages --durable-jobs; same Job Coordinator recovery and bounded whole-graph automatic restart; native Job/Operation/SQL identity and Console",
+      "worker_protocol": 29,
+      "journal": "job6, SQL5 with explicit change_stages layout; old envelopes preserve their byte shape and hashes",
+      "checkpoint_profile": "unchanged sql_change_stages/version1, program2, release1",
+      "tests": [
+        "staged_journal_v6_persists_all_tasks_and_rejects_relabelled_topologies",
+        "staged_sql_registry_v5_fences_legacy_even_before_job_publication",
+        "staged_discovery_waits_for_global_and_task_leases_and_never_falls_back",
+        "metadata_rpc_cancels_while_the_only_inflight_request_is_still_held",
+        "scripts/durable_stages_acceptance.py",
+        "scripts/durable_stages_interop.py",
+        "scripts/durable_stages_browser.py",
+        "scripts/durable_stages_flink.py",
+        "scripts/durable_stages_regressions.py"
+      ],
+      "evidence": [
+        "test-results/durable-stages-acceptance.json",
+        "test-results/durable-stages-interop.json",
+        "test-results/durable-stages-browser-acceptance.json",
+        "test-results/durable-stages-summary.json"
+      ],
+      "known_difference": "Supported streaming Plan9, one instance per Stage, shared local filesystem only. No state sharding/rescale, HA consensus, shared stream producers, Hash/Broadcast, Upsert, Kafka/external change Sinks, windows or reclamation. Full SQL/P0-P7 incomplete."
+    },
+    {
+      "id": "runtime.relation.admission-fencing",
+      "execute": "local_process_verified",
+      "scope": "native30 Worker-issued single-use canonical attempts; deployment retirement fences in-transit requests; bounded validation reservations and honest thread-exit reporting",
+      "worker_protocol": 30,
+      "journal": "new roots job7/SQL6 with explicit admission_profile30; legacy roots stay29/job6/SQL5; independently versioned from Plan9 and global snapshot1",
+      "tests": [
+        "admission::tests",
+        "durable_root_pins_admission_profile_without_upgrading_old_job_or_sql_bytes",
+        "checksum_valid_profile_downgrade_and_job_registry_disagreement_fail_closed",
+        "scripts/admission_fencing_acceptance.py",
+        "scripts/admission_fencing_interop.py",
+        "scripts/admission_fencing_browser.py",
+        "scripts/admission_fencing_flink.py",
+        "scripts/admission_fencing_regressions.py"
+      ],
+      "evidence": [
+        "test-results/admission-fencing-acceptance.json",
+        "test-results/admission-fencing-interop.json",
+        "test-results/admission-fencing-browser-acceptance.json",
+        "test-results/admission-fencing-summary.json"
+      ],
+      "known_difference": "Supported Plan9 change_stages only, one instance per Stage, shared local filesystem. Full SQL, state sharding/rescale, HA, Hash/Broadcast, shared producers, Upsert, Kafka/external change Sinks, windows and reclamation remain incomplete. Management protocols are native, not Flink REST."
+    },
+    {
+      "id": "runtime.relation.keyed-stages-component",
+      "execute": "component_verified",
+      "scope": "fixed key-group routing and relocatable owners for retracting stage programs; grouped Aggregate/equi-Join with stateless prefixes; singleton global/non-equi paths",
+      "snapshot": "keyed_change_stages1/keyed_change_stage1; group-bound program3; existing program1/2 and Worker30/global SQL1 unchanged",
+      "tests": [
+        "crates/lume-engine/tests/keyed_stages.rs",
+        "scripts/keyed_stages_acceptance.py",
+        "scripts/keyed_stages_flink.py",
+        "scripts/keyed_stages_summary.py"
+      ],
+      "evidence": [
+        "test-results/keyed-stages-acceptance.json",
+        "test-results/keyed-stages-flink-acceptance.json",
+        "test-results/keyed-stages-summary.json"
+      ],
+      "known_difference": "Serial component execution in one process. Ownership mapping does not claim actual parallel owner tasks or Worker SQL rescale. Hash/fanout transport, per-channel Barrier/EOF/credits, global Source/owner/output cuts and public SQL/Job/Console integration remain pending. Per-group programs and working stores have conservative memory requirements. Full SQL/P0-P7 incomplete."
+    },
+    {
+      "id": "runtime.relation.owner-exchange-component",
+      "execute": "component_verified",
+      "scope": "independent KeyedRouter/KeyedOwner/KeyedOutputMerge; production bounded native data31; one ordered original-port-tagged input stream per Owner",
+      "snapshot": "router1/owner1 preparation; existing keyed_change_stage1 and group program3; Worker30/public SQL1 unchanged",
+      "tests": [
+        "crates/lume-engine/tests/owner_execution.rs",
+        "crates/lume-cluster/tests/hash_channel.rs",
+        "scripts/owner_exchange_acceptance.py",
+        "scripts/owner_exchange_flink.py",
+        "scripts/owner_exchange_summary.py"
+      ],
+      "evidence": [
+        "test-results/owner-exchange-acceptance.json",
+        "test-results/owner-exchange-flink-acceptance.json",
+        "test-results/owner-exchange-summary.json"
+      ],
+      "known_difference": "Local typed RowOp multi-process fixture, not Source SDK or public Worker SQL admission. Global Source/Owner/output checkpoint, Worker tickets/slots/leases/retirement, durable Job/SQL configuration, EXPLAIN/Console, public distributed failure/rescale and remaining P0-P7 still pending."
+    },
+    {
+      "id": "runtime.relation.keyed-sql-global-component",
+      "execute": "component_verified",
+      "scope": "canonical Source/stage-host/Owner preparations, actual append Source offsets, complete keyed graph audit, root StageOutput and durable per-round assignment; local serial orchestration fixture",
+      "snapshot": "sql_keyed_change_stages1; independent manifest/release1; keyed graph/stage1 and group program3; old global SQL1 unchanged",
+      "tests": [
+        "crates/lume-engine/tests/keyed_sql.rs",
+        "keyed_sql_checkpoint::tests::kafka_partition_progress_cannot_be_hidden_by_total_progress",
+        "scripts/keyed_sql_acceptance.py",
+        "scripts/keyed_sql_flink.py",
+        "scripts/keyed_sql_summary.py"
+      ],
+      "evidence": [
+        "test-results/keyed-sql-acceptance.json",
+        "test-results/keyed-sql-flink-acceptance.json",
+        "test-results/keyed-sql-summary.json"
+      ],
+      "known_difference": "Production commit components verified with local serial stages and Owners. Not yet composed with public Worker Source21/Owner31 tasks, fanout Barrier propagation, admission tickets/slots/leases/retirement, durable Job/SQL configuration, EXPLAIN or Console. No live Kafka Broker acceptance for this new profile, cross-machine storage/HA or full P0-P7 completion."
+    },
+    {
+      "id": "runtime.relation.keyed-worker-sql",
+      "execute": "local_process_verified",
+      "scope": "public Worker32 Plan9 Source/host/Owner SQL with raw21/rowop28/hash31, exclusive keyed state, complete cut audit, native admission and explicit whole-graph restore/rescale",
+      "snapshot": "sql_keyed_change_stages1, round-owned P and stable N; group program3; older Worker30/global formats unchanged",
+      "tests": [
+        "crates/lume-engine/tests/keyed_restore_controls.rs",
+        "crates/lume-engine/tests/keyed_sql.rs",
+        "scripts/keyed_worker_acceptance.py",
+        "scripts/keyed_worker_guards.py",
+        "scripts/keyed_worker_flink.py",
+        "scripts/keyed_worker_summary.py",
+        "web/lume-console/tests/keyed-worker.spec.ts"
+      ],
+      "evidence": [
+        "test-results/keyed-worker-summary.json"
+      ],
+      "known_difference": "Optional explicit keyed_stages layout for supported Plan9 changing relations and file/datagen raw Sources, shared local filesystem. No durable Job/SQL/control registry, same-Job coordinator startup recovery, automatic restart, Kafka partition cuts, windows/time, HA/cross-machine storage or full P0-P7 completion. APIs native, not Flink REST.",
+      "validation": {
+        "rust_passed": 431,
+        "native_cases": 5,
+        "guard_cases": 4,
+        "fixed_flink_cut_checks": 24,
+        "browser_cases": 1,
+        "full_goal_complete": false
+      },
+      "follow_up": "runtime.relation.durable-keyed-sql"
+    },
+    {
+      "id": "runtime.relation.durable-keyed-sql",
+      "execute": "local_process_verified",
+      "scope": "optional durable Worker32 Plan9 keyed SQL, same-Job coordinator recovery, original SQL/control receipts, persisted N/P and bounded restart accounting",
+      "journal": "job8 ticketed_keyed_stages and SQL7 ticketed_keyed_sql; optional group field omitted from old versions",
+      "snapshot": "unchanged sql_keyed_change_stages1, raw21/rowop28/hash31, group program3 and Worker32; historical Worker32 interoperability verified",
+      "tests": [
+        "crates/lume-cluster/src/durable_store.rs",
+        "crates/lume-engine/tests/keyed_sql.rs",
+        "crates/lume-engine/tests/keyed_restore_controls.rs",
+        "scripts/durable_keyed_acceptance.py",
+        "scripts/durable_keyed_faults.py",
+        "scripts/durable_keyed_interop.py",
+        "scripts/durable_keyed_browser.py",
+        "scripts/durable_keyed_flink.py",
+        "scripts/durable_keyed_summary.py"
+      ],
+      "evidence": [
+        "test-results/durable-keyed-summary.json"
+      ],
+      "validation": {
+        "rust_passed": 437,
+        "main_process_cases": 4,
+        "fsynced_fault_cases": 5,
+        "historical_worker_cases": 1,
+        "browser_cases": 1,
+        "fixed_flink_checks": 36,
+        "full_goal_complete": false
+      },
+      "known_difference": "Supported optional keyed_stages Plan9 file/datagen queries, shared local filesystem and OS leases. Kafka partition cuts, time/windows, external change Sinks, shared producers, general Upsert, retention/disposal, cross-machine state/HA, automatic cost/layout choice and full SQL/P0-P7 remain incomplete. APIs are native, not Flink REST.",
+      "follow_up": "runtime.relation.keyed-kafka"
+    },
+    {
+      "id": "runtime.relation.keyed-kafka",
+      "execute": "local_process_verified",
+      "scope": "Worker32 Plan9 Kafka Source with raw33 partition vectors, v2 downstream host Source witnesses, durable same-Job recovery and explicit P3/P5 rescale",
+      "snapshot": "sql_keyed_change_stages payload2 for Kafka, raw33/rowop28/hash31; file/datagen raw21 payload1 bytes retained; job8/SQL7 unchanged",
+      "tests": [
+        "crates/lume-cluster/src/stage_source.rs",
+        "crates/lume-cluster/src/keyed_wire.rs",
+        "scripts/keyed_kafka_acceptance.py",
+        "scripts/keyed_kafka_witness.py",
+        "scripts/keyed_kafka_interop.py",
+        "scripts/keyed_kafka_browser.py",
+        "scripts/keyed_kafka_flink.py",
+        "scripts/keyed_kafka_summary.py"
+      ],
+      "evidence": [
+        "test-results/keyed-kafka-summary.json"
+      ],
+      "validation": {
+        "rust_passed": 441,
+        "broker_cases": 5,
+        "witness_cases": 7,
+        "historical_worker_cases": 2,
+        "browser_cases": 1,
+        "committed_decisions": 19,
+        "state_artifacts": 357,
+        "fixed_flink_checks": 38,
+        "full_goal_complete": false
+      },
+      "known_difference": "Plan9 relations without event time/windows; one raw Source per SQL leaf owns all Kafka partitions; shared local filesystem. External change Sinks, general Upsert/CDC, parallel Kafka Splits, retention, cross-machine state/HA, cost-based layout and full SQL/P0-P7 remain incomplete. Native APIs, not Flink REST."
+    }
+  ]
+}

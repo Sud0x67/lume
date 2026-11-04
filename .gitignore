@@ -1,0 +1,12 @@
+/target/
+/compatibility/flink-2.0-runner/target/
+/.lume/
+node_modules/
+web/lume-console/dist/
+/test-results/
+/playwright-report/
+__pycache__/
+
+web/lume-console/test-results/
+web/lume-console/lume-initial.png
+web/lume-console/*.tsbuildinfo

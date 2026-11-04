@@ -1,0 +1,32 @@
+import { test, expect } from "@playwright/test";
+
+test("Batch relational windows show actual stages, worker PIDs and results", async ({ page }) => {
+  const job = process.env.LUME_BATCH_REL_TIME_JOB;
+  test.skip(!job, "requires batch_relational_time_browser.py");
+  await page.goto("/");
+  await page.getByRole("button", { name: /作业管理/ }).click();
+  await page.getByRole("row").filter({ has: page.getByText(job!, { exact: true }) }).click();
+  const stages = page.getByRole("region", { name: "关系 Stage" });
+  await expect(stages.getByRole("row").filter({ hasText: "Partition Distinct" })).toHaveCount(4);
+  await expect(stages.getByRole("row").filter({ hasText: "Finalize" })).toHaveCount(1);
+  const pids = await stages.getByRole("row").evaluateAll(rows => rows.slice(1).map(r => r.children[2].textContent));
+  expect(new Set(pids).size).toBe(2);
+  const graph = page.getByLabel("并行执行图");
+  await expect(graph.getByRole("button", { name: /Distinct Exchange/ })).toBeVisible();
+  await graph.getByRole("button", { name: /Distinct Exchange/ }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "../../test-results/console-batch-relational-time.png", fullPage: true });
+  await page.getByRole("button", { name: "SQL", exact: true }).click();
+  await expect(page.getByText(/SELECT DISTINCT window_start,window_end,src/)).toBeVisible();
+  await page.getByRole("button", { name: "结果", exact: true }).click();
+  const results = page.getByRole("table").filter({ has: page.getByRole("columnheader", { name: /^window_start/ }) });
+  await expect(results.getByRole("row")).toHaveCount(5);
+  const rows=await results.getByRole("row").evaluateAll(rows => rows.slice(1).map(r => Array.from(r.children).map(c => c.textContent)));
+  expect(rows.map(r => r.slice(-2)).sort()).toEqual([["10","155"],["10","155"],["10","55"],["10","55"]]);
+  await page.getByRole("button", { name: "执行图", exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const final = graph.getByRole("button", { name: /Finalize/ });
+  await final.scrollIntoViewIfNeeded();
+  await expect(final).toBeInViewport({ ratio: 0.9 });
+  await page.screenshot({ path: "../../test-results/console-batch-relational-time-mobile.png", fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+});

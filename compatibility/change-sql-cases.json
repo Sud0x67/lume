@@ -1,0 +1,58 @@
+[
+  {
+    "id": "change-sql-01",
+    "sql": "SELECT a.k,b.k FROM (VALUES(1),(1),(2),(CAST(NULL AS INT))) a(k) LEFT JOIN (VALUES(1),(1),(3),(CAST(NULL AS INT))) b(k) ON a.k=b.k"
+  },
+  {
+    "id": "change-sql-02",
+    "sql": "SELECT a.k,b.k FROM (VALUES(1),(1),(2)) a(k) RIGHT JOIN (VALUES(1),(1),(3)) b(k) ON a.k=b.k"
+  },
+  {
+    "id": "change-sql-03",
+    "sql": "SELECT a.k,b.k FROM (VALUES(1),(1),(2)) a(k) FULL JOIN (VALUES(1),(1),(3)) b(k) ON a.k=b.k"
+  },
+  {
+    "id": "change-sql-04",
+    "sql": "SELECT a.k,COUNT(*) AS n,SUM(b.k) AS total FROM (VALUES(1),(1),(2)) a(k) FULL JOIN (VALUES(1),(1),(3)) b(k) ON a.k=b.k GROUP BY a.k HAVING COUNT(*)>0"
+  },
+  {
+    "id": "change-sql-05",
+    "sql": "SELECT a.k,b.k FROM (VALUES(1),(2)) a(k) FULL JOIN (VALUES(2),(3)) b(k) ON a.k<b.k WHERE b.k IS NULL OR a.k>1"
+  },
+  {
+    "id": "change-sql-06",
+    "sql": "WITH q AS (SELECT k,COUNT(*) AS n FROM (VALUES(1),(1),(2)) t(k) GROUP BY k) SELECT q.k,q.n,b.k FROM q FULL JOIN (VALUES(1),(3)) b(k) ON q.k=b.k"
+  },
+  {
+    "id": "change-sql-07",
+    "sql": "SELECT k,SUM(n) AS total FROM (SELECT k,COUNT(*) AS n FROM (VALUES(1),(1),(2)) t(k) GROUP BY k) q GROUP BY k"
+  },
+  {
+    "id": "change-sql-08",
+    "sql": "SELECT 42 FROM (SELECT COUNT(*) AS n FROM (VALUES(1),(2)) t(k)) q"
+  },
+  {
+    "id": "change-sql-09",
+    "sql": "SELECT a.k FROM (VALUES(1),(2)) a(k) FULL JOIN (VALUES(2),(3)) b(k) ON a.k=b.k UNION ALL SELECT 9"
+  },
+  {
+    "id": "change-sql-10",
+    "sql": "SELECT a.k,b.k,c.k FROM (VALUES(1),(2)) a(k) FULL JOIN (VALUES(2),(3)) b(k) ON a.k=b.k LEFT JOIN (VALUES(3),(4)) c(k) ON b.k=c.k"
+  },
+  {
+    "id": "change-sql-11",
+    "sql": "SELECT k FROM (VALUES(1),(1),(2),(CAST(NULL AS INT))) a(k) FULL JOIN (VALUES(1),(3),(CAST(NULL AS INT))) b(k) USING(k)"
+  },
+  {
+    "id": "change-sql-12",
+    "sql": "SELECT * FROM (VALUES(1),(2)) a(k) NATURAL LEFT JOIN (VALUES(2),(3)) b(k)"
+  },
+  {
+    "id": "change-sql-13",
+    "sql": "SELECT a.k,COUNT(DISTINCT b.k) AS n,MIN(b.k) AS lo,MAX(b.k) AS hi FROM (VALUES(1),(1),(2)) a(k) FULL JOIN (VALUES(1),(1),(3)) b(k) ON a.k=b.k GROUP BY a.k"
+  },
+  {
+    "id": "change-sql-14",
+    "sql": "SELECT q.k FROM (SELECT k,COUNT(*) AS n FROM (VALUES(1),(1),(2)) t(k) GROUP BY k HAVING COUNT(*)>1) q UNION ALL SELECT 9"
+  }
+]

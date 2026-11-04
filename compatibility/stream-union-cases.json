@@ -1,0 +1,212 @@
+[
+  {
+    "id": "literal-duplicates",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT 1 AS n UNION ALL SELECT 1 AS other"
+  },
+  {
+    "id": "common-bigint",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT 1 AS n UNION ALL SELECT CAST(2147483648 AS BIGINT) AS other"
+  },
+  {
+    "id": "common-decimal",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT CAST(1.25 AS DECIMAL(8,2)) AS n UNION ALL SELECT CAST(3.500 AS DECIMAL(9,3)) AS n"
+  },
+  {
+    "id": "typed-null",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT CAST(NULL AS INT) AS n UNION ALL SELECT 2 AS n"
+  },
+  {
+    "id": "null-string",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT CAST(NULL AS VARCHAR(12)) AS s UNION ALL SELECT 'ok' AS s"
+  },
+  {
+    "id": "values-duplicates",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n FROM (VALUES (1),(1),(2))t(n) UNION ALL SELECT n FROM (VALUES (1),(3))t(n)"
+  },
+  {
+    "id": "branch-filter",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n FROM (VALUES (1),(2),(3))t(n) WHERE n>1 UNION ALL SELECT n FROM (VALUES (2),(4))t(n) WHERE n<4"
+  },
+  {
+    "id": "derived-filter",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n*2 AS answer FROM (SELECT 1 AS n UNION ALL SELECT 2 AS n UNION ALL SELECT 3 AS n)u WHERE n<>2"
+  },
+  {
+    "id": "nested-branches",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n FROM (SELECT n+1 AS n FROM (VALUES (1),(2))t(n))u UNION ALL SELECT n FROM (SELECT 5 AS n UNION ALL SELECT 6 AS n)v"
+  },
+  {
+    "id": "zero-column-count",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT COUNT(*) AS n FROM (SELECT 1 AS n UNION ALL SELECT 1 AS n UNION ALL SELECT 3 AS n)u"
+  },
+  {
+    "id": "root-sum",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT SUM(n) AS total FROM (SELECT 1 AS n UNION ALL SELECT 2 AS n UNION ALL SELECT 3 AS n)u"
+  },
+  {
+    "id": "grouped-having",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT k,COUNT(*) AS n,SUM(v) AS total FROM (SELECT k,v FROM (VALUES (1,2),(1,3),(2,7))t(k,v) UNION ALL SELECT k,v FROM (VALUES (1,4),(2,8))t(k,v))u GROUP BY k HAVING COUNT(*)>1"
+  },
+  {
+    "id": "integer-average",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT AVG(n) AS mean FROM (SELECT CAST(2 AS BIGINT) AS n UNION ALL SELECT CAST(3 AS BIGINT) AS n)u"
+  },
+  {
+    "id": "empty-branch",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n FROM (VALUES (1),(2))t(n) WHERE n>9 UNION ALL SELECT 4 AS n"
+  },
+  {
+    "id": "empty-inputs",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n FROM (VALUES (1))t(n) WHERE n>9 UNION ALL SELECT n FROM (VALUES (2))t(n) WHERE n<0"
+  },
+  {
+    "id": "root-limit-zero",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n FROM (SELECT 1 AS n UNION ALL SELECT 2 AS n)u LIMIT 0"
+  },
+  {
+    "id": "multicolumn-null",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT 1 AS n,CAST(NULL AS VARCHAR(10)) AS s UNION ALL SELECT 2 AS k,'hello' AS text"
+  },
+  {
+    "id": "case-projection",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT CASE WHEN n IS NULL THEN 'null' ELSE 'value' END AS tag FROM (SELECT CAST(NULL AS INT) AS n UNION ALL SELECT 3 AS n)u"
+  },
+  {
+    "id": "width-mismatch",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": false,
+    "sql": "SELECT 1 AS n UNION ALL SELECT 2 AS n,3 AS k"
+  },
+  {
+    "id": "type-mismatch",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": false,
+    "sql": "SELECT TRUE AS n UNION ALL SELECT TIMESTAMP '2025-01-01 00:00:00' AS n"
+  },
+  {
+    "id": "file-inputs",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n FROM __A__ WHERE n%2=0 UNION ALL SELECT n FROM __B__ WHERE n%3=0",
+    "file_setup": true
+  },
+  {
+    "id": "same-file-source",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n FROM __A__ WHERE n<3 UNION ALL SELECT n FROM __A__ WHERE n<3",
+    "file_setup": true
+  },
+  {
+    "id": "file-computed",
+    "modes": [
+      "streaming",
+      "batch"
+    ],
+    "accepted": true,
+    "sql": "SELECT n+1 AS k FROM __A__ UNION ALL SELECT n+2 AS k FROM __B__",
+    "file_setup": true
+  }
+]

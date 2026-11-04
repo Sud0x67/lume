@@ -1,0 +1,404 @@
+[
+  {
+    "id": "basic",
+    "sql": "WITH c AS (VALUES (1),(2)) SELECT * FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "column-list",
+    "sql": "WITH c(n) AS (VALUES (1),(2)) SELECT n FROM c ORDER BY n",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "aliased-reference",
+    "sql": "WITH c AS (SELECT 1 AS n) SELECT a.n FROM c a",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "two-definitions",
+    "sql": "WITH a AS (SELECT 1 AS n), b AS (SELECT n+1 AS n FROM a) SELECT n FROM b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "self-join",
+    "sql": "WITH c(n) AS (VALUES (1),(2)) SELECT a.n,b.n FROM c a JOIN c b ON a.n=b.n ORDER BY a.n",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "union-reference",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(2)) SELECT n FROM c UNION SELECT 3 ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "aggregate-count",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(2)) SELECT n,COUNT(*) AS total FROM c GROUP BY n ORDER BY n",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "distinct-count",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(2)), d AS (SELECT DISTINCT n FROM c) SELECT COUNT(*) AS n FROM d",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "branch-limit",
+    "sql": "WITH c(n) AS (SELECT k FROM (VALUES (1),(2),(3)) a(k) ORDER BY k DESC LIMIT 2) SELECT n FROM c UNION ALL SELECT 0 ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "unused-valid",
+    "sql": "WITH c AS (SELECT 7 AS n) SELECT 1 AS n",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-shadow",
+    "sql": "WITH c(n) AS (VALUES (1)) SELECT n FROM (WITH c(n) AS (VALUES (2)) SELECT n FROM c) x",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-capture",
+    "sql": "WITH a(n) AS (VALUES (1)), b AS (SELECT n FROM a) SELECT n FROM (WITH a(n) AS (VALUES (2)) SELECT n FROM b) x",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-outer-visible",
+    "sql": "WITH a(n) AS (VALUES (1)) SELECT n FROM (WITH b AS (SELECT n+1 AS n FROM a) SELECT n FROM b) x",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-sibling-scope",
+    "sql": "WITH a(n) AS (VALUES (1)) SELECT l.n,r.n FROM (WITH a(n) AS (VALUES (2)) SELECT n FROM a) l JOIN a r ON TRUE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "parenthesized-with",
+    "sql": "(WITH c(n) AS (VALUES (1)) SELECT n FROM c) UNION ALL SELECT 2 ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "with-values-body",
+    "sql": "WITH c(n) AS (VALUES (1)) VALUES (2),(3)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "wide-decimal",
+    "sql": "WITH c(n) AS (SELECT CAST('12345678901234567890.12' AS DECIMAL(38,2))) SELECT n FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "typed-null",
+    "sql": "WITH c(n) AS (VALUES (CAST(NULL AS INT)),(1)) SELECT n FROM c ORDER BY n",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "duplicate-name",
+    "sql": "WITH c(n) AS (VALUES (1)), c(n) AS (VALUES (2)) SELECT n FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "duplicate-columns",
+    "sql": "WITH c(n,n) AS (VALUES (1,2)) SELECT * FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "columns-too-short",
+    "sql": "WITH c(n) AS (VALUES (1,2)) SELECT * FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "columns-too-long",
+    "sql": "WITH c(n,m) AS (VALUES (1)) SELECT * FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "forward-reference",
+    "sql": "WITH a AS (SELECT * FROM b), b AS (VALUES (1)) SELECT * FROM a",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "self-reference",
+    "sql": "WITH c AS (SELECT * FROM c) SELECT * FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "recursive-keyword",
+    "sql": "WITH RECURSIVE c(n) AS (VALUES (1)) SELECT * FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "unused-invalid-column",
+    "sql": "WITH c AS (SELECT missing FROM (VALUES (1)) x(n)) SELECT 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "unused-invalid-function",
+    "sql": "WITH c AS (SELECT UNKNOWN_FN(1)) SELECT 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "quoted-name",
+    "sql": "WITH `a b`(`n x`) AS (VALUES (1)) SELECT `n x` FROM `a b`",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "case-insensitive-reference",
+    "sql": "WITH CamelCase(n) AS (VALUES (1)) SELECT n FROM camelcase",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "table-alias-columns",
+    "sql": "WITH c(n) AS (VALUES (1),(2)) SELECT a.k FROM c AS a(k) ORDER BY a.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "catalog-self-shadow",
+    "sql": "WITH p_cte_self AS (SELECT 42 AS n FROM p_cte_self) SELECT n FROM p_cte_self",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": [
+      "CREATE TABLE p_cte_self(k INT) WITH ('connector'='datagen','number-of-rows'='1')"
+    ]
+  },
+  {
+    "id": "catalog-forward-capture",
+    "sql": "WITH a AS (SELECT 7 AS n FROM p_cte_forward), p_cte_forward(n) AS (VALUES (9)) SELECT n FROM a",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": [
+      "CREATE TABLE p_cte_forward(k INT) WITH ('connector'='datagen','number-of-rows'='1')"
+    ]
+  },
+  {
+    "id": "catalog-shadow-unused",
+    "sql": "WITH p_cte_shadow(n) AS (VALUES (9)) SELECT n FROM p_cte_shadow",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": [
+      "CREATE TABLE p_cte_shadow(k INT) WITH ('connector'='datagen','number-of-rows'='1')"
+    ]
+  },
+  {
+    "id": "future-collision",
+    "sql": "WITH c AS (SELECT 1 AS n,2 AS n,3 AS n0) SELECT * FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "past-collision",
+    "sql": "WITH c AS (SELECT 1 AS n,2 AS n0,3 AS n) SELECT * FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "duplicate-reference",
+    "sql": "WITH c AS (SELECT 1 AS n,2 AS n) SELECT n,n0 FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "duplicate-order",
+    "sql": "WITH c(n) AS (VALUES (1),(2)) SELECT a.n,b.n FROM c a JOIN c b ON TRUE ORDER BY n,n0 LIMIT 2",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  },
+  {
+    "id": "wildcard-order",
+    "sql": "WITH c(n) AS (VALUES (1),(2)) SELECT * FROM c a JOIN c b ON TRUE ORDER BY b.n DESC,a.n LIMIT 2",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "final-0",
+    "sql": "WITH c(n) AS (VALUES (1)) SELECT 1 AS n,2 AS n,3 AS n0 FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "final-1",
+    "sql": "WITH c(n) AS (VALUES (1)) SELECT 1 AS n,2 AS n0,3 AS n FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "final-2",
+    "sql": "WITH c(n) AS (VALUES (1)) SELECT 1 AS n,2 AS n,3 AS n FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "duplicate-query-with-column-list",
+    "sql": "WITH c(a,b) AS (SELECT 1 AS n,2 AS n) SELECT a,b FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "derived-duplicate-count",
+    "sql": "WITH c(n) AS (VALUES (1),(2)) SELECT COUNT(*) AS n FROM (SELECT a.n,b.n FROM c a JOIN c b ON TRUE) q",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-with-result-labels",
+    "sql": "WITH c(n) AS (VALUES (1)) SELECT q.n,q.n0 FROM (WITH d AS (VALUES (2)) SELECT n,n FROM c) q",
+    "modes": [
+      "batch"
+    ],
+    "accepted": false,
+    "setup": []
+  }
+]

@@ -1,0 +1,218 @@
+[
+  {
+    "id": "union-all-once",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(2)) SELECT n FROM c UNION ALL SELECT n FROM c ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "union-distinct",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(2)) SELECT n FROM c UNION SELECT n FROM c ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "self-join",
+    "sql": "WITH c(k,v) AS (VALUES (1,10),(1,20),(2,30)) SELECT a.k,a.v,b.v AS bv FROM c a JOIN c b ON a.k=b.k ORDER BY 1,2,3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "disjoint-consumer-columns",
+    "sql": "WITH c(n,m,unused) AS (SELECT k,k+10,CAST('invalid' AS INT) FROM (VALUES (1),(2)) s(k)) SELECT a.n,b.m FROM c a CROSS JOIN c b ORDER BY 1,2",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "all-consumers-count",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(2)) SELECT COUNT(*) AS n FROM c a CROSS JOIN c b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "zero-column-full-false",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(CAST(NULL AS INT))) SELECT COUNT(*) AS n FROM c a FULL JOIN c b ON FALSE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "producer-distinct-cardinality",
+    "sql": "WITH c(n) AS (SELECT DISTINCT k FROM (VALUES (1),(1),(2)) s(k)) SELECT COUNT(*) AS n FROM c a CROSS JOIN c b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "producer-limit",
+    "sql": "WITH c(n) AS (SELECT k FROM (VALUES (1),(2),(3)) s(k) ORDER BY k DESC LIMIT 2) SELECT n FROM c UNION ALL SELECT n FROM c ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "producer-aggregate",
+    "sql": "WITH c(n) AS (SELECT SUM(k) FROM (VALUES (1),(2)) s(k)) SELECT a.n,b.n AS other FROM c a CROSS JOIN c b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "producer-union",
+    "sql": "WITH c(n) AS (VALUES (1),(2) UNION ALL VALUES (3)) SELECT n FROM c UNION ALL SELECT n FROM c ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-outer-reuse",
+    "sql": "WITH c(n) AS (VALUES (1),(2)), d(n) AS (SELECT n+1 FROM c) SELECT n FROM d UNION ALL SELECT n FROM d ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nested-both-reused",
+    "sql": "WITH c(n) AS (VALUES (1),(2)), d(n) AS (SELECT n+1 FROM c) SELECT n FROM d UNION ALL SELECT n FROM d UNION ALL SELECT n FROM c ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "wide-decimal",
+    "sql": "WITH c(k,d) AS (VALUES (1,CAST('12345678901234567890.12' AS DECIMAL(38,2))),(2,CAST('0.02' AS DECIMAL(38,2)))) SELECT a.k,a.d,b.d AS other FROM c a JOIN c b ON a.k=b.k ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "mixed-null-full",
+    "sql": "WITH c(k) AS (VALUES (1),(1),(CAST(NULL AS INT))) SELECT a.k AS a,b.k AS b FROM c a FULL JOIN c b ON a.k=b.k ORDER BY 1,2",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "three-consumers",
+    "sql": "WITH c(n) AS (VALUES (1),(2)) SELECT n FROM c UNION ALL SELECT n+10 FROM c UNION ALL SELECT n+20 FROM c ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "mixed-demand-count-and-value",
+    "sql": "WITH c(n,m) AS (VALUES (1,10),(2,20)) SELECT n AS out_n FROM c UNION ALL SELECT CAST(COUNT(*) AS INT) FROM c ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "distinct-before-widen",
+    "sql": "WITH c(n) AS (SELECT DISTINCT k FROM (VALUES (CAST(9007199254740992 AS BIGINT)),(CAST(9007199254740993 AS BIGINT))) s(k)) SELECT n FROM c UNION ALL SELECT CAST(n AS DOUBLE) FROM c",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "separate-shadow-bindings",
+    "sql": "WITH c(n) AS (VALUES (1)) SELECT a.n,b.n FROM c a CROSS JOIN (WITH c(n) AS (VALUES (2)) SELECT n FROM c) b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "same-name-predecessor",
+    "sql": "WITH c(n) AS (VALUES (1),(2)),c(n) AS (SELECT n+1 FROM c) SELECT n FROM c UNION ALL SELECT n FROM c ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "two-ports-same-values",
+    "sql": "WITH c(n) AS (VALUES (1),(1)) SELECT COUNT(*) AS n FROM (SELECT n FROM c UNION ALL SELECT n FROM c) q",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "sum-int-positive-overflow",
+    "sql": "WITH c(n) AS (SELECT SUM(k) FROM (VALUES (2147483647),(1)) s(k)) SELECT a.n,b.n AS other FROM c a CROSS JOIN c b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "sum-int-negative-overflow",
+    "sql": "WITH c(n) AS (SELECT SUM(k) FROM (VALUES (CAST(-2147483648 AS INT)),(CAST(-1 AS INT))) s(k)) SELECT a.n,b.n AS other FROM c a CROSS JOIN c b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "sum-int-distinct-overflow",
+    "sql": "WITH c(n) AS (SELECT SUM(DISTINCT k) FROM (VALUES (2147483647),(1),(1)) s(k)) SELECT a.n,b.n AS other FROM c a CROSS JOIN c b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "sum-int-empty",
+    "sql": "WITH c(n) AS (SELECT SUM(k) FROM (VALUES (1)) s(k) WHERE FALSE) SELECT a.n,b.n AS other FROM c a CROSS JOIN c b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  }
+]

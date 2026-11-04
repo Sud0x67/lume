@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Differential bounded JOIN acceptance against actual fixed Flink 2.0.0."""
+import collections
+import hashlib
+import json
+import os
+import pathlib
+import select
+import signal
+import subprocess
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from flink_expression_acceptance import normalized_type, normalized_row
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = ROOT / 'test-results'
+RUNNER = ROOT / 'compatibility/flink-2.0-runner'
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    broadcast = os.environ.get('LUME_JOIN_BROADCAST') == '1'
+    cases_path = ROOT / 'compatibility/join-cases.json'
+    cases = json.loads(cases_path.read_text())
+    if broadcast:
+        cases += json.loads((ROOT / 'compatibility/broadcast-join-cases.json').read_text())
+        cases_path = OUT / 'flink-broadcast-join-cases.json'
+        cases_path.write_text(json.dumps(cases, indent=2)+'\n')
+    assert len({c['id'] for c in cases}) == len(cases)
+    with (OUT / 'flink-join-reference-build.log').open('w') as log:
+        subprocess.run(['mvn', '-B', '-ntp', '-f', str(RUNNER / 'pom.xml'), '-DskipTests', 'package', 'dependency:build-classpath'], stdout=log, stderr=log, check=True, timeout=600)
+    cp = str(RUNNER / 'target/classes') + ':' + (RUNNER / 'target/classpath.txt').read_text().strip()
+    java = ['java', '-Xmx768m', *[f'--add-opens=java.base/{p}=ALL-UNNAMED' for p in ('java.lang', 'java.util', 'java.io', 'java.nio')], '-Dorg.slf4j.simpleLogger.defaultLogLevel=error', '-cp', cp, 'dev.lume.Reference', str(cases_path), str(OUT / 'flink-join-reference.json')]
+    with (OUT / 'flink-join-reference.log').open('w') as log:
+        subprocess.run(java, stdout=log, stderr=log, check=True, timeout=300)
+    reference = json.loads((OUT / 'flink-join-reference.json').read_text())
+    assert reference['flink_version'] == '2.0.0'
+    indexed = {(r['mode'], r['id']): r for r in reference['results']}
+    assert len(indexed) == len(cases)
+    checks = []
+    parallel = int(os.environ.get('LUME_JOIN_PARALLEL', '1'))
+    assert 1 <= parallel <= 32
+    stages = os.environ.get('LUME_JOIN_STAGES') == '1' or parallel > 1 or broadcast
+    remote = os.environ.get('LUME_JOIN_REMOTE') == '1' or stages
+    with tempfile.TemporaryDirectory(prefix='lume-join-oracle-') as directory:
+        worker = None
+        workers = []
+        args = ['--local']
+        if remote:
+            args = ['--batch-stages', *(['--batch-broadcast'] if broadcast else [])] if stages else []
+            for index in range(2 if stages else 1):
+                work = pathlib.Path(directory) / f'worker-{index}'
+                work.mkdir()
+                worker = subprocess.Popen([str(ROOT / 'target/debug/lume'), 'worker', '--rpc-address', '127.0.0.1:0'], cwd=work, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                workers.append(worker)
+                assert select.select([worker.stdout], [], [], 20)[0]
+                line = worker.stdout.readline().strip()
+                assert line.startswith('Lume Worker '), line
+                args.extend(['--worker', line.removeprefix('Lume Worker ')])
+        process = subprocess.Popen([str(ROOT / 'target/debug/lume'), 'start', *args, '--web-address', '127.0.0.1:0', '--data-dir', directory], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            assert select.select([process.stdout], [], [], 20)[0]
+            line = process.stdout.readline().strip()
+            assert line.startswith('Lume Console '), line
+            endpoint = line.removeprefix('Lume Console ')
+
+            def api(path, body=None):
+                request = urllib.request.Request(endpoint + '/api/v1' + path, data=None if body is None else json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
+                try:
+                    with urllib.request.urlopen(request, timeout=15) as response:
+                        return json.load(response)
+                except urllib.error.HTTPError as error:
+                    return json.load(error)
+
+            for case in cases:
+                expected = indexed[('batch', case['id'])]
+                assert expected['accepted'], expected
+                session = api('/sql/sessions', {})['id']
+                submission = api('/sql/sessions/' + session + '/statements', {'sql': "SET 'execution.runtime-mode'='batch';" + (f"SET 'parallelism.default'='{parallel}';" if parallel > 1 else '') + case['sql']})
+                assert len(submission.get('job_ids', [])) == 1, (case, submission)
+                job_id = submission['job_ids'][0]
+                until = time.monotonic() + 30
+                while True:
+                    job = api('/jobs/' + job_id)
+                    if job['state'] in ('failed', 'succeeded'):
+                        break
+                    assert time.monotonic() < until, job
+                    time.sleep(.01)
+                assert job['state'] == 'succeeded', (case, job)
+                actual = job
+                expected_schema = [normalized_type(f['type']) for f in expected['schema']]
+                actual_schema = [normalized_type(f['type']) for f in actual['schema']]
+                assert actual_schema == expected_schema, (case, actual_schema, expected_schema)
+                assert [f['nullable'] for f in actual['schema']] == [f['nullable'] for f in expected['schema']], (case, actual['schema'], expected['schema'])
+                expected_rows = [normalized_row(r['values'], expected_schema) for r in expected['rows']]
+                actual_rows = [normalized_row(r, actual_schema) for r in actual['rows']]
+                if 'ORDER BY' in case['sql'] and case['id'] != 'derived-limit':
+                    assert actual_rows == expected_rows, (case, actual_rows, expected_rows)
+                else:
+                    assert collections.Counter(actual_rows) == collections.Counter(expected_rows), (case, actual_rows, expected_rows)
+                if stages:
+                    assert {n['worker_pid'] for n in job['graph']['nodes']} == {w.pid for w in workers}, job
+                    assert all(s['phase']=='completed' for s in job['relational_stages']), job
+                elif remote:
+                    assert job['placement']['process_id'] == worker.pid, job
+                    assert all(n['worker_pid'] == worker.pid for n in job['graph']['nodes']), job
+                assert job['joins'] and all(j['phase'] == 'completed' for j in job['joins']), job
+                assert any(len(n['inputs']) == 2 for n in job['graph']['nodes']), job
+                assert job['checkpoints'][-1]['kind'] == 'final', job
+                checks.append({'id': case['id'], 'job_id': job_id, 'types': actual_schema, 'rows': len(actual_rows), 'joins': job['joins']})
+                print(case['id'] + ' matches', flush=True)
+            report = {'flink_version': '2.0.0', 'flink_commit': 'cc017da9ae12ea58d473d730a84d39440ef928a3', 'cases_sha256': hashlib.sha256(cases_path.read_bytes()).hexdigest(), 'flink_jars_sha256': {jar.name: hashlib.sha256(jar.read_bytes()).hexdigest() for entry in cp.split(':') if (jar := pathlib.Path(entry)).is_file() and jar.name.startswith('flink-')}, 'checks': checks}
+            (OUT / ('flink-broadcast-join-acceptance.json' if broadcast else 'flink-parallel-join-acceptance.json' if parallel > 1 else 'flink-relational-dag-acceptance.json' if stages else 'flink-worker-join-acceptance.json' if remote else 'flink-join-acceptance.json')).write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+            print(f'{len(checks)} Flink 2.0 batch Join cases match', flush=True)
+        finally:
+            process.send_signal(signal.SIGINT)
+            process.wait(timeout=10)
+            for worker in workers:
+                worker.send_signal(signal.SIGINT)
+                worker.wait(timeout=10)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,381 @@
+[
+  {
+    "id": "integers",
+    "sql": "SELECT DISTINCT v FROM (VALUES (2),(1),(2),(-1),(1)) AS t(v) ORDER BY v",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "null_tuples",
+    "sql": "SELECT DISTINCT a,b FROM (VALUES (1,CAST(NULL AS INT)),(1,CAST(NULL AS INT)),(CAST(NULL AS INT),2),(CAST(NULL AS INT),2),(1,2)) AS t(a,b) ORDER BY a,b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "decimal_projection",
+    "sql": "SELECT DISTINCT CAST(v AS DECIMAL(38,2)) AS d FROM (VALUES ('1.0'),('1.00'),('-2.50'),('-2.500'),(CAST(NULL AS STRING))) AS t(v) ORDER BY d DESC NULLS FIRST",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "wide_decimal",
+    "sql": "SELECT DISTINCT CAST(v AS DECIMAL(38,2)) AS d FROM (VALUES ('99999999999999999999999999999999999.99'),('99999999999999999999999999999999999.99'),('-99999999999999999999999999999999999.99'),('0.00')) AS t(v) ORDER BY d",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "unicode",
+    "sql": "SELECT DISTINCT v FROM (VALUES ('\ud83e\udd80'),('\u6d41'),('a'),('\ud83e\udd80'),('e\u0301'),('\u00e9'),('e\u0301'),('')) AS t(v) ORDER BY v",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "boolean_null",
+    "sql": "SELECT DISTINCT v FROM (VALUES (TRUE),(FALSE),(TRUE),(CAST(NULL AS BOOLEAN)),(CAST(NULL AS BOOLEAN))) AS t(v) ORDER BY v DESC",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "timestamp",
+    "sql": "SELECT DISTINCT CAST(v AS TIMESTAMP(3)) AS ts FROM (VALUES ('1969-12-31 23:59:59.999'),('1970-01-01 00:00:00.000'),('1969-12-31 23:59:59.999'),('2025-01-01 01:02:03.123')) AS t(v) ORDER BY ts",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "projected_expression",
+    "sql": "SELECT DISTINCT ABS(v) AS k FROM (VALUES (-1),(1),(-2),(2),(CAST(NULL AS INT))) AS t(v) ORDER BY k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "secondary_order",
+    "sql": "SELECT DISTINCT a,b FROM (VALUES (1,2),(1,3),(2,2),(1,2),(2,2),(2,3)) AS t(a,b) ORDER BY 2 DESC,1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "limit_after_unique",
+    "sql": "SELECT DISTINCT v FROM (VALUES (1),(1),(1),(1),(2),(2),(2),(3),(4)) AS t(v) ORDER BY v LIMIT 3",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "zero_limit",
+    "sql": "SELECT DISTINCT v FROM (VALUES (1),(1),(2)) AS t(v) ORDER BY v LIMIT 0",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "empty",
+    "sql": "SELECT DISTINCT v FROM (VALUES (1),(1),(CAST(NULL AS INT))) AS t(v) WHERE FALSE ORDER BY v",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "signed_zeros",
+    "sql": "SELECT DISTINCT CAST(v AS DOUBLE) AS d FROM (VALUES ('-0.0'),('0.0'),('-0.0'),('0.0')) AS t(v) ORDER BY d",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "nonfinite",
+    "sql": "SELECT DISTINCT CAST(v AS DOUBLE) AS d FROM (VALUES ('NaN'),('NaN'),('Infinity'),('-Infinity'),('1.5'),(CAST(NULL AS STRING))) AS t(v) ORDER BY d NULLS LAST",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "where_before_distinct",
+    "sql": "SELECT DISTINCT v FROM (VALUES (1),(1),(2),(2),(3),(3)) AS t(v) WHERE v>1 ORDER BY v",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "tuple_boundaries",
+    "sql": "SELECT DISTINCT a,b FROM (VALUES ('a','b:c'),('a:b','c'),('a','b:c'),('','a:b:c')) AS t(a,b) ORDER BY a,b",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "order_expression",
+    "sql": "SELECT DISTINCT v FROM (VALUES (-2),(-1),(1),(2),(-2)) AS t(v) ORDER BY ABS(v),v",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "unordered",
+    "sql": "SELECT DISTINCT a,b FROM (VALUES (1,'\u6d41'),(2,'\ud83e\udd80'),(1,'\u6d41'),(1,'\ud83e\udd80')) AS t(a,b)",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "aggregate_projection",
+    "sql": "SELECT DISTINCT COUNT(*) AS n FROM (VALUES (1),(1),(2),(2),(3),(3)) AS t(v) GROUP BY v ORDER BY n",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "having_projection",
+    "sql": "SELECT DISTINCT COUNT(*) AS n FROM (VALUES (1),(1),(2),(2),(3),(3),(3),(4)) AS t(v) GROUP BY v HAVING COUNT(*)>1 ORDER BY n",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "aggregate-projection",
+    "sql": "SELECT DISTINCT COUNT(*) AS n FROM (VALUES (1),(1),(2),(2)) t(k) GROUP BY k ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "aggregate-having",
+    "sql": "SELECT DISTINCT SUM(v) AS n FROM (VALUES (1,10),(1,20),(2,30),(3,99)) t(k,v) GROUP BY k HAVING SUM(v)<99 ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "global-aggregate-empty",
+    "sql": "SELECT DISTINCT COUNT(*) AS n FROM (VALUES (1)) t(k) WHERE FALSE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "global-sum-empty",
+    "sql": "SELECT DISTINCT SUM(k) AS n FROM (VALUES (1)) t(k) WHERE FALSE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "projection-collapse",
+    "sql": "SELECT DISTINCT k%3 AS n FROM (VALUES (1),(2),(3),(4),(5),(6)) t(k) ORDER BY n DESC LIMIT 2",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "empty-input",
+    "sql": "SELECT DISTINCT k FROM (VALUES (1),(2)) t(k) WHERE FALSE ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "timestamp-null",
+    "sql": "SELECT DISTINCT ts FROM (VALUES (TIMESTAMP '2026-01-01 00:00:00'),(TIMESTAMP '2026-01-01 00:00:00'),(CAST(NULL AS TIMESTAMP(3)))) t(ts) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "boolean-null",
+    "sql": "SELECT DISTINCT b FROM (VALUES (TRUE),(FALSE),(TRUE),(CAST(NULL AS BOOLEAN))) t(b) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "unicode-null",
+    "sql": "SELECT DISTINCT s FROM (VALUES ('\u4f60\u597d'),('\u00e9'),('\u4f60\u597d'),(''),(CAST(NULL AS STRING))) t(s) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "wide-decimal",
+    "sql": "SELECT DISTINCT d FROM (VALUES (CAST('12345678901234567890.12' AS DECIMAL(38,2))),(CAST('12345678901234567890.12' AS DECIMAL(38,2))),(CAST('0.02' AS DECIMAL(38,2)))) t(d) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "shared-two-consumers",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(2)) SELECT DISTINCT a.n FROM c a CROSS JOIN c b ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": [],
+    "reference_accepted": false,
+    "known_reference_execution_error": "FlinkExpandConversionRule",
+    "expected_rows_when_reference_fails": [
+      [
+        "1"
+      ],
+      [
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "using-shared",
+    "sql": "WITH c(k,v) AS (VALUES (1,10),(1,20),(2,30)) SELECT DISTINCT k FROM c a JOIN c b USING(k) ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "shared-union",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(2)) SELECT n FROM c UNION SELECT n FROM c ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "union-derived",
+    "sql": "SELECT DISTINCT n FROM (SELECT 1 AS n UNION ALL SELECT 1 UNION ALL SELECT 2) t ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "outer-join-null",
+    "sql": "SELECT DISTINCT a.k FROM (VALUES (1),(1),(2)) a(k) FULL JOIN (VALUES (1),(3),(3)) b(k) ON a.k=b.k ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "null-safe-whole-row",
+    "sql": "SELECT DISTINCT a.k,b.k AS bk FROM (VALUES (CAST(NULL AS INT)),(CAST(NULL AS INT))) a(k) FULL JOIN (VALUES (CAST(NULL AS INT)),(CAST(NULL AS INT))) b(k) ON FALSE",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "branch-distinct-limit",
+    "sql": "SELECT DISTINCT n FROM ((SELECT DISTINCT k AS n FROM (VALUES (1),(1),(2)) t(k) ORDER BY 1 LIMIT 1) UNION ALL SELECT 1 UNION ALL SELECT 2) q ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "aggregate-constant",
+    "sql": "SELECT DISTINCT 7 AS n,COUNT(*) AS m FROM (VALUES (1),(1),(2),(2)) t(k) GROUP BY k ORDER BY 1,2",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "distinct-after-group",
+    "sql": "SELECT DISTINCT k%2 AS n FROM (VALUES (1),(2),(3),(4)) t(k) GROUP BY k ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "shared-aggregate-root",
+    "sql": "WITH c(n) AS (VALUES (1),(1),(2)) SELECT DISTINCT COUNT(*) AS n FROM c a JOIN c b ON a.n=b.n GROUP BY a.n ORDER BY 1",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  },
+  {
+    "id": "join-global-empty-aggregate",
+    "sql": "SELECT DISTINCT COUNT(*) AS n FROM (VALUES (1)) a(k) JOIN (VALUES (2)) b(k) ON a.k=b.k",
+    "modes": [
+      "batch"
+    ],
+    "accepted": true,
+    "setup": []
+  }
+]
