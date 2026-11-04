@@ -5,7 +5,7 @@
 ## 2026-11-05 本地完整验证交接
 
 本轮在交接工作区上按 [本地完整验证](verification.md) 的分层矩阵重跑并修复了可复现验证链路：
-`scripts/verify_all.py` 用一次运行覆盖静态检查（`fmt`、`clippy -D warnings`、448 个 `#[test]` 中 447 项通过/1 项显式忽略、架构断言、Console 构建）、72 个标准本地验收套件、26 组真实隔离 Docker Kafka 矩阵、18 个固定 Flink 2.0.0 差分套件和默认 Playwright 套件；逐套件结果与失败清单写入 `test-results/verify-all.jsonl` / `test-results/verify-all-summary.json`。
+`scripts/verify_all.py` 用一次运行覆盖静态检查（`fmt`、`clippy -D warnings`、448 个 `#[test]` 中 447 项通过/1 项显式忽略、架构断言、Console 构建）、72 个标准本地验收套件、26 组真实隔离 Docker Kafka 矩阵、18 个固定 Flink 2.0.0 差分套件和默认 Playwright 套件。2026-11-05 07:30 该运行完成：51 条套件记录全部通过、0 失败（standard 72/72、Kafka 26/26、Flink 18/18），逐套件结果与失败清单写入 `test-results/verify-all.jsonl` / `test-results/verify-all-summary.json`，交付标签为 `v0.1.0-verified`。
 
 同时修复了两处由 keyed 保留清理引入的真实缺陷：一是恢复流程提前请求 Stop/Savepoint 时，保留清理会把尚未被决定引用的新 epoch 状态产物当成孤儿删除；二是清理删除合法的空输出根与私有 staging 目录，使零输入作业的 Stop 在校验时找不到输出根。两处均补了回归测试，并分别用 `durable_keyed_acceptance.py`（4/4）与 `keyed_kafka_acceptance.py`（5/5）复现、验证。此外修正了一批与当前规划器不一致的历史验收脚本（见验证文档）。
 

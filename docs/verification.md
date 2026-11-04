@@ -28,7 +28,22 @@
 
 ## 当前结果
 
-（见交付提交中的 `test-results/verify-all-summary.json`；本节在完整运行后由交付提交更新。）
+2026-11-05 用一次 `python3 scripts/verify_all.py` 完整运行（约 2.5 小时）：
+
+| 层 | 套件数 | 结果 |
+| --- | --- | --- |
+| static | 5（fmt、clippy、Rust 测试、架构、Console 构建） | 5/5 passed |
+| standard | 72 个本地验收套件 | 72/72 passed |
+| kafka | 26 组真实 Docker Broker 矩阵 | 26/26 passed |
+| flink | 18 个固定 Flink 2.0.0 差分套件 | 18/18 passed |
+| browser | 1 个默认 Playwright 套件 | 1/1 passed |
+
+合计 51 条套件记录、0 失败；Rust 侧 448 个 `#[test]`（447 通过，1 个显式忽略）。
+权威证据：`test-results/verify-all.jsonl`、`test-results/verify-all-summary.json`
+（`passed: 51, failed: 0`）、`test-results/local-acceptance-run.jsonl`（72/72）。
+运行提交 `63a3d7e`，`target/debug/lume` SHA-256 为
+`9796c7e04a3cd3fb395571ba0ac192515d3822652b6d449f3f1ce1c2e56bb1da`。
+交付标签：`v0.1.0-verified`。
 
 ## 本轮验证修复的产品缺陷
 
