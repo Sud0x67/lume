@@ -76,6 +76,22 @@ STATIC = [
     ("console-build", ["npm", "--prefix", "web/lume-console", "run", "build"]),
 ]
 
+# Curated fast subset for local iteration and PR CI: the single-node chain,
+# recovery/control, batch, CTE/UNION and streaming Join paths.
+SMOKE = [
+    "acceptance.py",
+    "recovery_acceptance.py",
+    "control_acceptance.py",
+    "batch_acceptance.py",
+    "cte_acceptance.py",
+    "explain_acceptance.py",
+    "sql_session_acceptance.py",
+    "union_acceptance.py",
+    "using_join_acceptance.py",
+    "shared_cte_acceptance.py",
+    "stream_join_acceptance.py",
+]
+
 KAFKA_MATRIX = [
     ("base", {}),
     ("pipeline", {"LUME_KAFKA_PIPELINE": "1"}),
@@ -151,6 +167,18 @@ def tier_static(rows):
     rows += [run_suite("static", name, argv) for name, argv in STATIC]
 
 
+def tier_smoke(rows):
+    for script in SMOKE:
+        rows.append(
+            run_suite(
+                "smoke",
+                script.removesuffix(".py"),
+                [sys.executable, f"scripts/{script}"],
+                timeout=1800,
+            )
+        )
+
+
 def tier_standard(rows):
     row = run_suite("standard", "all", ["bash", "scripts/run_local_acceptance.sh"], timeout=10800)
     rows.append(row)
@@ -209,11 +237,16 @@ def tier_browser(rows):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tier", action="append", choices=["static", "standard", "kafka", "flink", "browser"])
+    parser.add_argument(
+        "--tier",
+        action="append",
+        choices=["static", "smoke", "standard", "kafka", "flink", "browser"],
+    )
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
     if args.list:
         print("static:", ", ".join(name for name, _ in STATIC))
+        print("smoke:", ", ".join(SMOKE))
         print("standard: scripts/run_local_acceptance.sh")
         print("kafka:", ", ".join(name for name, _ in KAFKA_MATRIX))
         print("flink:", ", ".join(FLINK))
@@ -231,6 +264,8 @@ def main() -> int:
     for tier in tiers:
         if tier == "static":
             tier_static(rows)
+        elif tier == "smoke":
+            tier_smoke(rows)
         elif tier == "standard":
             tier_standard(rows)
         elif tier == "kafka":

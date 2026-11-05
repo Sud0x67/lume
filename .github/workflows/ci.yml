@@ -1,0 +1,134 @@
+name: CI
+
+# Fast checks run on every push/PR. The long tiers (standard/Kafka/Flink) are
+# opt-in through workflow_dispatch so a normal review stays under ~15 minutes;
+# the exact local matrix and prerequisites are documented in docs/verification.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      standard:
+        description: "Run the 72 standard local acceptance suites (~100 min)"
+        type: boolean
+        default: false
+      kafka:
+        description: "Run the 26-suite real Kafka matrix (Docker, ~80 min)"
+        type: boolean
+        default: false
+      flink:
+        description: "Run the 18 fixed Flink 2.0.0 differential suites (Java 21/Maven)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: static (fmt, clippy, tests, architecture, console)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/lume-console/package-lock.json
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+      - run: python3 scripts/check_architecture.py
+      - run: npm --prefix web/lume-console ci
+      - run: npm --prefix web/lume-console run build
+
+  smoke:
+    name: smoke acceptance (curated core suites)
+    needs: static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/lume-console/package-lock.json
+      - name: Build engine and console
+        run: |
+          cargo build --locked --workspace --bins --examples
+          npm --prefix web/lume-console ci
+          npm --prefix web/lume-console run build
+      - name: Install Playwright chromium
+        run: npx --prefix web/lume-console playwright install --with-deps chromium
+      - name: Curated local acceptance suites
+        run: python3 scripts/verify_all.py --tier smoke
+
+  standard:
+    name: standard acceptance (all 72 suites)
+    if: github.event_name == 'workflow_dispatch' && inputs.standard
+    needs: static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/lume-console/package-lock.json
+      - run: cargo build --locked --workspace --bins --examples
+      - run: npm --prefix web/lume-console ci
+      - run: npm --prefix web/lume-console run build
+      - run: npx --prefix web/lume-console playwright install --with-deps chromium
+      - run: python3 scripts/verify_all.py --tier standard
+
+  kafka:
+    name: real Kafka matrix (26 suites)
+    if: github.event_name == 'workflow_dispatch' && inputs.kafka
+    needs: static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/lume-console/package-lock.json
+      - run: cargo build --locked --workspace --bins --examples
+      - run: npm --prefix web/lume-console ci
+      - run: npm --prefix web/lume-console run build
+      - run: npx --prefix web/lume-console playwright install --with-deps chromium
+      - run: python3 scripts/verify_all.py --tier kafka
+
+  flink:
+    name: Flink 2.0.0 differential (18 suites)
+    if: github.event_name == 'workflow_dispatch' && inputs.flink
+    needs: static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --locked --workspace --bins --examples
+      - run: python3 scripts/verify_all.py --tier flink

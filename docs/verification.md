@@ -8,12 +8,16 @@
 | 层 | 内容 | 命令 |
 | --- | --- | --- |
 | static | `cargo fmt --all --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace`、`scripts/check_architecture.py`、Console `npm run build` | `python3 scripts/verify_all.py --tier static` |
-| standard | 73 个非 Kafka、非 Flink 的本地验收套件（单机、恢复、状态、批/流、分布式进程、Kafka 组件外的全部公开链路） | `python3 scripts/verify_all.py --tier standard` |
+| smoke | 11 个快速核心套件（单机链路、恢复、控制、批、CTE/UNION、EXPLAIN、会话、流式 Join） | `python3 scripts/verify_all.py --tier smoke` |
+| standard | 72 个非 Kafka、非 Flink 的本地验收套件（单机、恢复、状态、批/流、分布式进程、Kafka 组件外的全部公开链路） | `python3 scripts/verify_all.py --tier standard` |
 | kafka | 真实隔离 Docker Kafka Broker 上的 26 组矩阵（流/批、流水、持久协调、Hash/并行、连接器、窗口、JOIN/UNION/CTE、Keyed raw33） | `python3 scripts/verify_all.py --tier kafka` |
 | flink | 固定 Flink 2.0.0 Java oracle 的 18 个差分套件 | `python3 scripts/verify_all.py --tier flink` |
 | browser | 默认 Playwright Console 套件（不需要专项夹具的用例） | `python3 scripts/verify_all.py --tier browser` |
 
 一次性运行全部层：`python3 scripts/verify_all.py`。只列出矩阵而不运行：`--list`。
+`smoke` 不包含在默认全量运行中（避免重复执行），用于本地迭代和 CI 的快速回归；
+`make verify-static`、`make verify-smoke` 等目标是对应的快捷入口，
+`.github/workflows/ci.yml` 在 push/PR 上运行 static + smoke，长层通过 workflow_dispatch 手动开启。
 
 ## 判定规则
 

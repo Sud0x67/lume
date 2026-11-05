@@ -5,6 +5,8 @@ Rust 流批一体计算引擎，目标兼容 Flink 2.0 SQL 语法，提供原生
 > 本地完整验证（2026-11-05）：`scripts/verify_all.py` 一次运行通过全部 51 条套件记录、0 失败
 > （静态检查、72 个标准验收套件、26 组真实 Kafka、18 个 Flink 2.0.0 差分、默认浏览器套件），
 > 证据与边界见 [本地完整验证](docs/verification.md)。交付标签 `v0.1.0-verified`。
+> 文档索引见 [docs/README.md](docs/README.md)，变更记录见 [CHANGELOG.md](CHANGELOG.md)，
+> 许可证为 [Apache-2.0](LICENSE)。常用命令：`make help`、`make verify-static`、`make verify-all`。
 
 可选 [Worker32 分区状态 SQL](docs/keyed-worker.md) 已接入真实 Source、独立 Owner、Hash RowOp 通道和全局提交，支持保存后调整并行度恢复，并提供原生 API 与 Console。使用 `start --keyed-stages --key-groups 8`；增加 `--durable-jobs` 可启用 [持久作业管理](docs/durable-keyed.md)、同 Job 的 Coordinator 启动恢复及有限次数自动重启。[Kafka 分区切面](docs/keyed-kafka.md) 已通过 raw33 和全局决定 v2 接入，核对 Source 与下游宿主的完整位点回执；文件/datagen 保留原 v1 格式。最新 [分区决定维护](docs/keyed-disposal.md) 已开放周期保留与手动释放：周期决定按保留窗口退役并登记严格墓碑，非最新 Savepoint/Stop 决定可通过 `lume checkpoint dispose --from <路径>` 或原生 API 幂等释放，恢复链以墓碑区分维护间隙与损坏。当前限 Plan9 无时间变更关系与共享本地存储；完整 SQL/P0–P7 继续实现。
 
@@ -122,6 +124,7 @@ browser），逐套件记录到 `test-results/verify-all.jsonl`，并汇总为
 ```bash
 python3 scripts/verify_all.py --list   # 查看矩阵
 python3 scripts/verify_all.py          # 全部层（需要 Docker、Java 21/Maven、Playwright）
+python3 scripts/verify_all.py --tier smoke  # 快速核心回归（约 10 分钟）
 python3 scripts/verify_all.py --tier static --tier standard
 ```
 
