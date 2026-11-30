@@ -6,9 +6,9 @@ CARGO   ?= cargo
 NPM     ?= npm
 PYTHON  ?= python3
 
-.PHONY: help build test fmt fmt-check lint architecture console \
+.PHONY: help build build-release test fmt fmt-check lint architecture console \
         verify-static verify-smoke verify-standard verify-kafka verify-flink \
-        verify-browser verify-all clean clean-generated
+        verify-browser verify-all bench clean clean-generated
 
 help:
 	@echo "make build            # 构建全部二进制与示例"
@@ -22,11 +22,15 @@ help:
 	@echo "make verify-flink     # 18 个固定 Flink 2.0.0 差分套件"
 	@echo "make verify-browser   # 默认 Playwright 套件"
 	@echo "make verify-all       # 全部分层验证（约 2.5 小时）"
+	@echo "make bench            # release 构建的本地性能基线（写入 test-results/perf-baseline.json）"
 	@echo "make clean            # 删除构建产物 target/"
 	@echo "make clean-generated  # 删除 target/、test-results/、.lume/、Console dist"
 
 build:
 	$(CARGO) build --locked --workspace --bins --examples
+
+build-release:
+	$(CARGO) build --release --locked --workspace --bins --examples
 
 test:
 	$(CARGO) test --workspace
@@ -68,6 +72,9 @@ verify-browser:
 
 verify-all:
 	$(PYTHON) scripts/verify_all.py
+
+bench: build-release
+	$(PYTHON) scripts/perf_baseline.py --binary target/release/lume
 
 clean:
 	$(CARGO) clean

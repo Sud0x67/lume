@@ -1,11 +1,12 @@
 # Lume 文档索引
 
-本目录按主题索引全部设计、实施与验收文档；实现进度与逐轮证据见 [progress.md](progress.md)，完整验证见 [verification.md](verification.md)，路线图见 [implementation-plan.md](implementation-plan.md)。
+本目录按主题索引全部设计、实施与验收文档；实现进度与逐轮证据见 [progress.md](progress.md)，完整验证见 [verification.md](verification.md)，性能基线见 [performance.md](performance.md)，路线图见 [implementation-plan.md](implementation-plan.md)。
 
 ## 总览与计划
 
 - [architecture.md](architecture.md) — Lume 流批一体架构设计
 - [implementation-plan.md](implementation-plan.md) — Lume 实施路线与验收标准
+- [performance.md](performance.md) — 本地性能基线
 - [physical-explain.md](physical-explain.md) — 根据部署布局生成 EXPLAIN
 - [progress.md](progress.md) — Lume 实现进度与本地验收
 - [sql-compatibility.md](sql-compatibility.md) — Lume 的 Flink SQL 兼容与执行设计
@@ -88,6 +89,7 @@
 
 ## 其他
 
+- [README.md](README.md) — Lume 文档索引
 - [relational-dag.md](relational-dag.md) — 跨 Worker 的树形关系批 DAG
 
 ## 固定基线与对照数据

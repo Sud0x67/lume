@@ -126,6 +126,9 @@ python3 scripts/verify_all.py --list   # 查看矩阵
 python3 scripts/verify_all.py          # 全部层（需要 Docker、Java 21/Maven、Playwright）
 python3 scripts/verify_all.py --tier smoke  # 快速核心回归（约 10 分钟）
 python3 scripts/verify_all.py --tier static --tier standard
+
+# 本地性能基线（release 构建；写入 test-results/perf-baseline.json）
+make bench
 ```
 
 下面保留各专项脚本的直接运行方式：
@@ -264,6 +267,7 @@ npx playwright test
 - [批 SELECT DISTINCT、外存去重与 Flink 对照](docs/batch-distinct.md)
 - [计算列、物理列、派生 Watermark 与恢复](docs/computed-columns.md)
 - [实施路线与验收](docs/implementation-plan.md)
+- [本地性能基线](docs/performance.md)
 - [Flink 2.0 固定基线](docs/flink-baseline.json)
 
 Hash 批集合使用 `--batch-stages --batch-partitions 4 --batch-hash-key bucket`，单消费者读取全部分区；启动、SQL 示例、恢复及边界见 [Hash 分区集合](docs/hash-partition-sets.md)。
